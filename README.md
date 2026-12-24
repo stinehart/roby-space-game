@@ -77,7 +77,7 @@ This is simulation and character robotics: the robots in this project live in so
 
 ## Under the hood
 
-**Data-driven set pieces.** Each planet is a short list of floating rocks, and a few words on a rock switch on an event: whirlwinds with a guided parachute landing, zip lines, telegraphed meteor strikes, a meteorite chase that tears up the path behind the player, and a flying saucer that locks on before it fires. A camera director blends sweeps, low angles and wide shots, and draws a second live view into the same frame for picture-in-picture. [`game/adventure.js`](game/adventure.js)
+**Data-driven set pieces.** Each planet is a short list of floating rocks, and a few words on a rock switch on an event: whirlwinds with a guided parachute landing, zip lines, telegraphed meteor strikes, a meteorite chase that tears up the path behind the player, and a flying saucer that locks on before it fires. A camera director blends sweeps, low angles and wide shots. [`game/adventure.js`](game/adventure.js)
 
 **Boss fights that reward nerve.** Strikes only land up close and while the boss is resting. Three in a row trigger a telegraphed shock wave, so the player has to dash in, strike and retreat. The balance was tuned with simulated fights at several reaction speeds, including one that only fires from a distance, which loses.
 
