@@ -38,7 +38,7 @@ const Credits = (() => {
 #roll section{margin:0 auto 19vmin;padding:0 4vmin}#roll small{display:block;font:600 clamp(20px,4.200vmin,52px)/1.3 Fredoka,"Trebuchet MS",sans-serif;color:#9fc0ff}#roll b{display:block;margin-top:.12em;font:400 clamp(34px,8.400vmin,108px)/1.1 "Titan One",Impact,sans-serif;text-wrap:balance;text-shadow:0 .06em .3em #000}
 #roll .star b{color:#ffd21f;font-size:clamp(44px,12vmin,150px)}.logo721{display:block;width:min(86vw,96vmin);height:auto;margin:0 auto;filter:drop-shadow(0 1vmin 4vmin rgba(40,90,255,.45))}
 #roll .thanks small{font-size:clamp(17px,2.900vmin,36px)}#roll .thanks b{font:600 clamp(20px,3.600vmin,44px)/1.3 Fredoka,sans-serif;margin-bottom:.7em}
-#credits button{position:absolute;left:50%;bottom:9vmin;transform:translateX(-50%);z-index:2}#credits .skip{position:absolute;right:2.4vmin;top:2vmin;font-size:clamp(16px,2.600vmin,30px);opacity:.75}`;
+#credits button{position:absolute;left:50%;bottom:9vmin;transform:translateX(-50%);z-index:2}#credits .skip{display:flex;align-items:center;gap:.4em;position:absolute;right:2.4vmin;top:2vmin;font-size:clamp(16px,2.600vmin,30px);opacity:.75}`;
 
   let el, t = 0, roll, h = 0, done = null, over = false, stars = [], g;
   const LEN = 34; // seconds from the first name to the last
@@ -55,7 +55,7 @@ const Credits = (() => {
     t += dt; const H = innerHeight, u = Math.min(1, t / LEN), end = H * 0.5 + h; // the last block stops above the button
     roll.style.transform = `translate3d(0,${-u * end}px,0)`; const { width: W, height: K } = g.canvas; g.clearRect(0, 0, W, K); g.fillStyle = '#fff';
     for (const [x, y, z, p] of stars) { g.globalAlpha = 0.35 + 0.4 * Math.sin(t * 1.3 + p) ** 2; g.beginPath(); g.arc(x * W, ((y - t * z * 0.004) % 1 + 1) % 1 * K, z * K / 900, 0, 7); g.fill(); }
-    if (u >= 1 && !over) { over = true; el.querySelector('button').hidden = false; el.querySelector('.skip').hidden = true; }
+    if (u >= 1 && !over) { over = true; el.querySelector('button').hidden = false; el.querySelector('.skip').style.display = 'none'; }
   };
   const finish = () => { const d = done; done = null; d?.(); };
   const next = () => { if (!el) return false; if (over) finish(); else t = Math.min(LEN, t + 5); return true; };

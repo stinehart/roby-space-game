@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Roby: iPhone full screen test</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html,body{margin:0;background:#050a1c;color:#fff;font:700 20px/1.35 "Trebuchet MS",sans-serif;text-align:center}main{padding:16px max(16px,env(safe-area-inset-left))}h1{margin:0 0 8px;font-size:26px}video{width:min(92vw,560px);aspect-ratio:16/9;background:#000;border-radius:12px;display:block;margin:0 auto}button{font:inherit;font-size:24px;margin:14px;padding:12px 24px;border:0;border-radius:14px;background:#ffd21f;color:#0a1020}#out{white-space:pre-line;background:#0b1430;border:2px solid #fff5;border-radius:12px;padding:12px;max-width:560px;margin:0 auto}</style></head>
+<body><main><h1>Full screen test</h1><video id="v" playsinline muted autoplay></video><button id="go">Full screen</button><div id="out">1. Pair a PS5 or Switch controller with the iPhone.
+2. Press a button on it. Roby should move.
+3. Tap "Full screen" and drive Roby for ten seconds.
+4. Close the full screen. The result shows here.</div></main>
+<script>
+// Does a controller still reach the page while an iPhone shows a video in full screen? The "video" is a picture this page draws live.
+const $ = id => document.getElementById(id), c = document.createElement('canvas'), g = c.getContext('2d'), v = $('v'), roby = new Image(); c.width = 1280; c.height = 720; roby.src = 'icon-512.png';
+let x = 640, y = 400, seen = 0, presses = 0, was = '', name = '', full = null, last = 0, gap = 0;
+const pads = () => [...(navigator.getGamepads?.() || [])].filter(Boolean);
+const draw = now => { requestAnimationFrame(draw); const p = pads()[0], dt = Math.min(100, now - last) / 1000; if (full) { full.n++; gap = Math.max(gap, now - last); } last = now;
+  if (p) { name = p.id; const b = p.buttons.map(q => +q.pressed).join(''), dx = (p.axes[0] || 0) + (p.buttons[15]?.pressed || 0) - (p.buttons[14]?.pressed || 0), dy = (p.axes[1] || 0) + (p.buttons[13]?.pressed || 0) - (p.buttons[12]?.pressed || 0); if (b !== was && b.includes('1')) { presses++; if (full) full.presses++; } was = b; if (Math.hypot(dx, dy) > 0.25) { x += dx * 600 * dt; y += dy * 600 * dt; if (full) full.moved += dt; } }
+  x = Math.max(110, Math.min(1170, x)); y = Math.max(190, Math.min(610, y)); g.fillStyle = '#0b2256'; g.fillRect(0, 0, 1280, 720); g.fillStyle = '#ffd21f'; g.fillRect(0, 0, 1280 * (now % 2000) / 2000, 14); if (roby.complete && roby.naturalWidth) g.drawImage(roby, x - 100, y - 100, 200, 200); g.fillStyle = '#fff'; g.font = '700 54px "Trebuchet MS",sans-serif'; g.textAlign = 'center'; g.fillText(p ? 'Controller found! Presses: ' + presses : 'Press a button on the controller', 640, 90); };
+requestAnimationFrame(draw);
+try { v.srcObject = c.captureStream(60); v.play().catch(() => { }); } catch (e) { $('out').textContent = 'This browser cannot turn the picture into a video: ' + e.message; }
+const begin = () => { full = { t: performance.now(), n: 0, presses: 0, moved: 0 }; gap = 0; }, end = () => { if (!full) return; const s = (performance.now() - full.t) / 1000, f = full; full = null; $('out').textContent = `Seconds in full screen: ${s.toFixed(1)}\nPictures each second: ${Math.round(f.n / s)}\nLongest pause: ${Math.round(gap)} ms\nController presses heard: ${f.presses}\nSeconds of driving heard: ${f.moved.toFixed(1)}\n${f.presses || f.moved ? 'It works: the controller reaches the game in full screen.' : 'The controller did not reach the page in full screen.'}\n${name}`; };
+v.addEventListener('webkitbeginfullscreen', begin); v.addEventListener('webkitendfullscreen', () => { end(); v.play().catch(() => { }); }); document.addEventListener('fullscreenchange', () => document.fullscreenElement ? begin() : end());
+$('go').onclick = () => { v.play().catch(() => { }); try { if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); else v.requestFullscreen(); } catch (e) { $('out').textContent = 'Full screen did not start: ' + e.message; } };
+</script></body></html>

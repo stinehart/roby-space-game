@@ -4,7 +4,7 @@
 
 ### [▶ Play the game in your browser](https://stinehart.github.io/roby-space-game/)
 
-Plays on a PC with a keyboard, and on iPhone, iPad and Android with touch buttons. On a phone, turn it sideways. Turn the sound on.
+Plays on a PC with a keyboard, a touch screen, or a Nintendo Switch or PS5 controller, and on iPhone, iPad and Android with touch buttons. On a phone, turn it sideways. Turn the sound on.
 
 **A cinematic 3D platformer that runs in a browser tab: a custom real-time renderer, procedurally built worlds and an original symphonic score, with no game engine and no build step.**
 
@@ -109,6 +109,9 @@ The hero theme returns inverted as the last boss's theme. [`music-studio/`](musi
 
 ### One game, every screen
 The same link plays on a PC and on a phone. A touch layer lays out thumb-sized controls around the notch, lets a thumb slide between the arrows, pauses when the phone is upright and turns key hints into icons. On phones the camera moves closer, spoken lines are unpacked only when needed to save memory, and the resolution follows what the device can keep smooth. [`game/touch.js`](game/touch.js)
+
+### Controllers, TV and sound
+Pair a controller once and press any button: the game recognizes it, shows a picture of what each button does, and redraws every on-screen hint to match. Options has a Big TV setting that finds the sharpest picture the PC keeps smooth. Meteors, ships and bosses are heard from where they are, with separate mixes for a laptop, a TV and headphones. [`game/pad.js`](game/pad.js), [`game/options.js`](game/options.js), [`game/sound.js`](game/sound.js)
 
 ### Tested by a robot
 An automated player finishes all four planets, saving all 60 aliens and beating every boss, while logging frame times, stalls and health. The same bot is used to retest the game as it changes. [`test-robot/`](test-robot/)

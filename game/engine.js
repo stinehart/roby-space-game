@@ -398,7 +398,7 @@ const boot = () => {
       a=max(vec3(0.),a+clamp((a-n)*.45,-.12,.12));a+=texture2D(b,vUv).rgb*.16;a*=1.-dot(c,c)*.55;a=aces(a*1.02);
       a=mix(a*12.92,1.055*pow(a,vec3(1./2.4))-.055,step(.0031308,a));a+=(r(gl_FragCoord.xy+fract(time)*61.)-.5)*.022;gl_FragColor=vec4(a,1.);}`, { t: { value: null }, b: { value: null }, time: { value: 0 }, px: { value: new T.Vector2() } });
   const resize = () => { ash.size(innerHeight * renderer.getPixelRatio()); skid.size(innerHeight * renderer.getPixelRatio());
-    const w = innerWidth || 1280, h = innerHeight || 720, full = Math.min(devicePixelRatio, 2);
+    const w = innerWidth || 1280, h = innerHeight || 720, full = OPT.dots(w, h);
     renderer.setPixelRatio(full); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
     W = Math.round(w * full * scale); H = Math.round(h * full * scale);
     main?.dispose(); chain.forEach(c => c.dispose());
@@ -432,7 +432,7 @@ const boot = () => {
     const c = R.on === s ? R.x - s.x : 0;
     for (const p of s.parts) { const d = Math.hypot(p.cx - c, p.cz); p.wait = 0.05 + Math.max(0, 1 - d / (s.w * 0.6)) * 0.42 + rnd() * 0.14; p.loose = false; p.v.set(p.cx * 0.16 + (rnd() - 0.5) * 0.5, 0.15 - rnd() * 0.5, p.cz * 0.3 + (rnd() - 0.5) * 0.5); p.w.set((rnd() - 0.5) * 2.2 + p.cz * 0.35, (rnd() - 0.5) * 1.1, (rnd() - 0.5) * 2.2 - p.cx * 0.3); }
   };
-  const smash = (b, dir) => { if (b.state !== 'rest') return; b.state = 'burst'; b.t = 0; b.blow = dir; b.dust = false; shake = 0.3; slowmo = 0.12; Sound.play('crumble'); Sound.play('punch');
+  const smash = (b, dir) => { if (b.state !== 'rest') return; b.state = 'burst'; b.t = 0; b.blow = dir; b.dust = false; shake = 0.3; slowmo = 0.12; Sound.play('crumble', 0, b); Sound.play('punch');
     for (const p of b.parts) { p.loose = true; p.v.set(dir * (3 + rnd() * 5) + p.cx * 1.6, 2 + rnd() * 5 + (p.home.y + 1.2) * 1.3, p.cz * 2.6 + (rnd() - 0.4) * 3); p.w.set((rnd() - 0.5) * 9, (rnd() - 0.5) * 9, (rnd() - 0.5) * 9); }
     for (let i = 0; i < 90; i++) puff(b.x + (rnd() - 0.5) * 1.8, b.y - rnd() * 2.2, (rnd() - 0.5) * 2, dir * rnd() * 5 + (rnd() - 0.5) * 3, rnd() * 4, (rnd() - 0.5) * 5); };
   const reset = s => { s.state = 'rest'; if (s.root.userData.ashU) { ash.whole(s.root); s.root.visible = true; } if (s.hot) s.hot.visible = false; for (const p of s.parts) { p.m.position.copy(p.home); p.m.rotation.set(0, 0, 0); p.m.scale.setScalar(1); p.m.visible = true; p.loose = false; } };
@@ -481,9 +481,9 @@ const boot = () => {
   const foes = []; plats.forEach(p => (p.plan?.foe || []).forEach((u, i) => { const g = PL.foe ? PL.foe(foes.length) : M.goon([0x7a2be0, 0x0f8f5a, 0xd0481a][foes.length % 3]); g.root.scale.setScalar(0.95); tone(g.root); scene.add(g.root); foes.push({ g, p, home: p.x0 + p.w * u, x: 0, y: p.y, dir: i % 2 ? 1 : -1, hp: 1, cool: 1.5 + i, dead: 0, h: 1.2 }); }));
   // bow balls, a small pool used again and again
   const bows = Array.from({ length: 12 }, () => { const m = PL.foeShot ? PL.foeShot() : M.bow(); m.visible = false; m.scale.setScalar(1.25); scene.add(m); return { m, v: new T.Vector3(), t: 0 }; }); if (bows[0].m.material) bows[0].m.material.userData.toned = 1;
-  const toss = (x, y, lead = 0) => { const b = bows.find(q => !q.m.visible); if (!b) return; const t = 1.15; b.m.visible = true; b.t = 0; b.m.position.set(x, y, 0); b.v.set((R.x + lead - x) / t, (R.y + 0.9 - y) / t + 0.5 * G_FALL * t, 0); Sound.play('throw'); };
+  const toss = (x, y, lead = 0) => { const b = bows.find(q => !q.m.visible); if (!b) return; const t = 1.15; b.m.visible = true; b.t = 0; b.m.position.set(x, y, 0); b.v.set((R.x + lead - x) / t, (R.y + 0.9 - y) / t + 0.5 * G_FALL * t, 0); Sound.play('throw', 0, { x, y }); };
   const popBow = b => { ash.flakes(b.m, Math.sign(b.v.x) || 1, 0.12, 90); b.m.visible = false; const p = b.m.position; for (let i = 0; i < 10; i++) puff(p.x, p.y, p.z, Math.cos(i) * 2, Math.sin(i) * 2 + 1, 0.8); };
-  const bowsStep = dt => { for (const b of bows) if (b.m.visible) { b.t += dt; b.v.y -= G_FALL * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.z -= dt * 7; const p = b.m.position, d = Math.hypot(p.x - R.x, p.y - R.y - 1); if (d < 1.5 && (R.punch > 0 || R.flip > 0)) { popBow(b); Sound.play('pop'); } else if (d < 1.05) { popBow(b); hurt(p.x); } else if (b.t > 2) popBow(b); } };
+  const bowsStep = dt => { for (const b of bows) if (b.m.visible) { b.t += dt; b.v.y -= G_FALL * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.z -= dt * 7; const p = b.m.position, d = Math.hypot(p.x - R.x, p.y - R.y - 1); if (d < 1.5 && (R.punch > 0 || R.flip > 0)) { popBow(b); Sound.play('pop', 0, p); } else if (d < 1.05) { popBow(b); hurt(p.x); } else if (b.t > 2) popBow(b); } };
 
   lap('foes');
   // the planet's boss. Its moves and body come from the planet's own file; the rules are the same for all four brothers.
@@ -498,7 +498,7 @@ const boot = () => {
     P.inv = Math.max(0, P.inv - dt); P.squash += (0 - P.squash) * Math.min(1, dt * 8);
     if (P.st === 'off') { if (R.x > FAR + 8 && mode === 'play' && !R.air) { P.st = 'air'; P.x = FAR + 25; P.y = 15; P.vx = P.vy = 0; if (boss.root) boss.root.visible = true; Sound.tune(boss.tune); Sound.play('boss'); say(boss.name + '!'); bossHud(); boss.start?.(); adv.bossIn(); } return; }
     if (P.st === 'gone') return;
-    if (P.st === 'dead') { P.dead += dt; if (P.dead < 0.6) boss.dying(P.dead, dt); else if (!P.dust) { P.dust = 1; Sound.play('dust'); ash.snap(boss.root, P.x < R.x ? -1 : 1, 1.7, 6000, () => { P.dust = 2; }); } if (P.dust === 2 && P.dead > 2.6) { P.dust = 0; ash.whole(boss.root); for (let i = 0; i < 400 && !boss.dying(0.6 + i / 60, 1 / 60); i++);  P.st = 'gone'; if (boss.root) boss.root.visible = false; store.write(); adv.bossOut(); Sound.play('win'); Sound.tune(PL.tune); say('You beat ' + boss.name + '!'); } return; }
+    if (P.st === 'dead') { P.dead += dt; if (P.dead < 0.6) boss.dying(P.dead, dt); else if (!P.dust) { P.dust = 1; Sound.play('dust', 0, P); ash.snap(boss.root, P.x < R.x ? -1 : 1, 1.7, 6000, () => { P.dust = 2; }); } if (P.dust === 2 && P.dead > 2.6) { P.dust = 0; ash.whole(boss.root); for (let i = 0; i < 400 && !boss.dying(0.6 + i / 60, 1 / 60); i++);  P.st = 'gone'; if (boss.root) boss.root.visible = false; store.write(); adv.bossOut(); Sound.play('win'); Sound.tune(PL.tune); say('You beat ' + boss.name + '!'); } return; }
     P.calm = Math.max(0, (P.calm || 0) - dt); if (!P.calm) P.combo = 0;
     if (P.fury > 0 && (P.fury -= dt) <= 0) { P.fury = 0; P.squash = 0.3; shake = 0.3; Sound.play('boom'); adv.wave(P.x, true, 8 + LEVEL); }
     boss.step(dt);
@@ -508,11 +508,11 @@ const boot = () => {
   const hitFoe = (f, dir, dmg = 1, how = 'b') => {
     if (f.boss) { if (f.hp <= 0 || f.st === 'off' || f.st === 'dead') return; const blow = dmg === 1;
       if (blow && (f.inv > 0 || f.fury > 0 || f.st !== 'wait' || boss.guard?.() || how === 'x' && Math.abs(f.x - R.x) > 6.5)) { Sound.play('clang'); for (let i = 0; i < 10; i++) puff(f.x - dir * 1.4, f.y + 1.8, 0.8, -dir * (1 + Math.random() * 4), Math.random() * 4, Math.random() * 2); return; }
-      if (f.inv > 0) return; if (blow) { dmg = STRONG * BLOWS[how]; f.inv = 0.42; f.calm = 2.2; f.combo = (f.combo || 0) + 1; slowmo = 0.06; shake = 0.2; f.squash = 0.35; Sound.play('punch'); if (f.combo >= 3) { f.combo = 0; f.fury = 0.8; f.inv = 1.3; adv.react('Grr!', 6, 0.9); } }
+      if (f.inv > 0) return; if (blow) { dmg = STRONG * BLOWS[how]; f.inv = 0.42; f.calm = 2.2; f.combo = (f.combo || 0) + 1; slowmo = 0.06; shake = 0.2; f.squash = 0.35; Sound.play('punch', 0, f); if (f.combo >= 3) { f.combo = 0; f.fury = 0.8; f.inv = 1.3; adv.react('Grr!', 6, 0.9); } }
       f.hp = Math.max(0, f.hp - dmg); boss.hurt?.(dir, blow ? 1 : dmg); const more = f.hp < 0.01 && boss.empty?.(); if (more) { f.hp = more; f.inv = 3; f.fury = 0; adv.tell('He ate the super star! Now he is even stronger!'); bossHud(); return; } if (f.hp < 0.01) { f.hp = 0; f.st = 'dead'; f.dead = 0; f.fury = 0; bows.forEach(b => { if (b.m.visible) popBow(b); }); Sound.play('crumble'); } bossHud(); return; }
     if (f.dead) return; f.hp -= dmg; if (f.hp <= 0.001) { f.dead = 0.001; f.dir = dir; Sound.play('pop'); shake = Math.max(shake, 0.1); for (let i = 0; i < 40; i++) puff(f.x, f.y + 1, (Math.random() - 0.5), (Math.random() - 0.5) * 5 + dir * 2, Math.random() * 5, (Math.random() - 0.5) * 4); } };
   const foesStep = dt => { for (const f of foes) {
-    f.g.root.visible = Math.abs(f.x - eyeX) < seeR && f.dead < 1.5; if (f.dead) { f.dead += dt; const q = Math.min(1, f.dead / 0.14); f.g.root.scale.set(0.95 + q * 0.42, 0.95 - q * 0.74, 0.95 + q * 0.42); if (f.dead > 0.3 && !f.dust) { f.dust = true; Sound.play('dust'); ash.snap(f.g.root, f.dir, 1.1, 1900); } continue; } if (!f.g.root.visible) continue;
+    f.g.root.visible = Math.abs(f.x - eyeX) < seeR && f.dead < 1.5; if (f.dead) { f.dead += dt; const q = Math.min(1, f.dead / 0.14); f.g.root.scale.set(0.95 + q * 0.42, 0.95 - q * 0.74, 0.95 + q * 0.42); if (f.dead > 0.3 && !f.dust) { f.dust = true; Sound.play('dust', 0, f); ash.snap(f.g.root, f.dir, 1.1, 1900); } continue; } if (!f.g.root.visible) continue;
     const a = Math.max(f.p.x0 + 1, f.home - 2.4), b = Math.min(f.p.x1 - 1, f.home + 2.4); f.x += f.dir * 1.5 * dt; if (f.x > b) f.dir = -1; if (f.x < a) f.dir = 1;
     const d = R.x - f.x, close = Math.abs(d) < 12 && Math.abs(R.y - f.y) < 5 && mode === 'play'; f.cool -= dt; if (close && f.cool <= 0 && !(ctl === 'guy' && form !== 'normal')) { f.cool = 2.8; toss(f.x, f.y + 2.2); }
     if (mode === 'play' && Math.abs(d) < 1.65 && Math.abs(R.y - f.y) < 1.9) { if (Math.abs(R.vx) > 2 || R.vy < -2 || R.hat > 0) hitFoe(f, Math.sign(R.vx) || 1); else hurt(f.x); }
@@ -590,7 +590,6 @@ const boot = () => {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (k.startsWith('Arrow') || k === ' ') e.preventDefault(); if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; keys[k] = 1;
     if (mode === 'title') { if (k === 'j' || k === 'Enter' || k.startsWith('Arrow')) start(); return; }
     if (won) { if (won > LEN + 0.6) { if (k === 'j' || k === 'Enter') again(); } else if (won > 0.8) won = Math.max(won, LEN - 1.8); return; }
-    if (k === 'm') Sound.mute(muted = !muted);
     if (mode !== 'play') return;
     if (k === 'a') { swap(); return; } if (ctl === 'guy' && (k === '1' || k === '2')) { const f = k === '1' ? 'water' : 'lava'; setForm(form === f ? 'normal' : f); return; }
     if (R.auto && k === 'f') return; if (k === 'j') { if (R.held) R.saveMe = true; else R.want = 0.14; } if ('xbf'.includes(k) && !keys[' ']) attack(k);
@@ -666,7 +665,7 @@ const boot = () => {
     if (hidden) { const a = 0.1 + Math.sin(time * 0.16) * 0.4; camPos.set(R.x + Math.sin(a) * 6.6, R.y + 1.2, Math.cos(a) * 6.6); camAt.set(R.x - 1.2, R.y + 1.45, 0); }
     else { let X = mode === 'fall' ? cam.userData.fx ?? R.x : ctl === 'guy' ? R.x * 0.5 + gx * 0.5 : R.x + cv.look; cv.boss = (cv.boss || 0) + ((fight ? cl((P.x - R.x) * 0.5, -12, 12) - cv.look : 0) - (cv.boss || 0)) * (first ? 1 : Math.min(1, dt * 2.2)); X += cv.boss + cv.ahead; cam.userData.fx = X; camPos.set(X + Math.sin(cv.yaw) * cv.dist, cv.y + cv.lift + 1.9 + cv.high, Math.cos(cv.yaw) * cv.dist); camAt.set(X, cv.y + cv.lift + 1.9 - (mode === 'fall' ? Math.min(4.5, fell * 5) : 0) + (won ? 6 * cl(won - 0.2, 0, 1) : fight ? cl((P.y + (P.tall || 4) - R.y - 6) * 0.45, 0, 4) : ctl === 'guy' ? cl((gy - R.y - 3) * 0.35, 0, 2) : 0), 0); }
     const kc = first ? 1 : Math.min(1, dt * (hidden ? 3 : 9)); cam.position.lerp(camPos, kc); (cam.userData.at ||= camAt.clone()).lerp(camAt, kc); shake = Math.max(0, shake - dt * 0.55); const sk = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : shake;
-    cam.lookAt(cam.userData.at); cam.position.y = Math.max(cam.position.y, (cam.position.x < EDGE ? ground(cam.position.x, cam.position.z) : -99) + 0.6); cam.rotateX(sk * 0.12 * Math.sin(time * 71)); cam.rotateY(sk * 0.1 * Math.sin(time * 57)); first = false;
+    cam.lookAt(cam.userData.at); cam.position.y = Math.max(cam.position.y, (cam.position.x < EDGE ? ground(cam.position.x, cam.position.z) : -99) + 0.6); cam.rotateX(sk * 0.12 * Math.sin(time * 71)); cam.rotateY(sk * 0.1 * Math.sin(time * 57)); first = false; Sound.ear(cam.position.x);
     eyeX = cam.userData.at.x; seeR = 12 + cv.dist * (0.8 + Math.abs(cv.yaw) * 0.5);
     sky.position.copy(cam.position); { const e = sky.userData.earthAt, k = first ? 1 : Math.min(1, dt * 1.5); e.position.lerp(hidden ? gv.set(76, 88, -330) : gv.set(8, 34, -348), k); e.scale.setScalar(e.scale.x + ((hidden ? 1 : 0.7) - e.scale.x) * k); } // rising over the hills while playing sky.userData.earth.rotation.y += dt * 0.006;
     sun.target.position.set(cam.userData.at.x + 0.5, cam.userData.at.y - 2, -2); // move the shadow in whole steps so edges never shimmer
@@ -689,7 +688,7 @@ const boot = () => {
 
   // ---------- keep it smooth: change the resolution to suit the PC ----------
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'), gpuName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown';
-  const tq = gl.getExtension('EXT_disjoint_timer_query_webgl2'), qs = []; let from = 0, capped = 0, gpu = 0, ft = [], lastT = 0, checked = 0, slow = 0;
+  const tq = gl.getExtension('EXT_disjoint_timer_query_webgl2'), qs = []; let from = 0, capped = 0, bad = 9, badAt = 0, tried = 9, gpu = 0, ft = [], lastT = 0, checked = 0, slow = 0;
   const frame = t => {
     requestAnimationFrame(frame); if (window.PAUSED) { lastT = t; return; } if (PHONE && t - lastT < 10) return; // a 120 Hz phone draws every second picture and stays cool
     const ms = t - lastT; lastT = t; if (ms > 0 && ms < 400) ft.push(ms); if (ft.length > 120) ft.shift();
@@ -700,13 +699,13 @@ const boot = () => {
     if (qs[0] && gl.getQueryParameter(qs[0], gl.QUERY_RESULT_AVAILABLE)) { const v = gl.getQueryParameter(qs[0], gl.QUERY_RESULT) / 1e6; if (!gl.getParameter(tq.GPU_DISJOINT_EXT)) gpu = gpu ? gpu * 0.92 + v * 0.08 : v; gl.deleteQuery(qs.shift()); }
     if (t - checked > 1500 && ft.length > 30) {
       checked = t; const avg = ft.reduce((a, b) => a + b, 0) / ft.length, late = ft.filter(m => m > 21).length / ft.length; let s = scale;
-      if (late > 0.1 && !(PHONE && capped)) { s = Math.max(PHONE ? 0.5 : 0.7, scale * 0.9); slow = -8; if (PHONE) { if (!from) from = avg; if (s === scale || s < 0.6) { if (avg > from * 0.92 && avg < 36) { capped = 1; s = 0.9; } } } } /* a phone saving its battery shows 30 pictures a second whatever we do: then keep them sharp */ else if (late < 0.02 && ++slow > 2) { slow = 0; s = Math.min(1, scale * 1.08); }
-      if (api.auto && Math.abs(s - scale) > 0.01) { scale = s; resize(); ft = []; }
+      if (late > 0.1 && !(PHONE && capped)) { s = Math.max(PHONE ? 0.5 : Math.min(0.7, Math.sqrt(1.4e6 / (W * H / scale / scale))), scale * 0.9); slow = -8; if (Math.abs(scale - tried) < 0.02) { bad = scale; badAt = t; } tried = scale; /* a size that was too much twice is left alone for a while */ if (PHONE) { if (!from) from = avg; if (s === scale || s < 0.6) { if (avg > from * 0.92 && avg < 36) { capped = 1; s = 0.9; } } } } /* a phone saving its battery shows 30 pictures a second whatever we do: then keep them sharp */ else if (late < 0.02 && ++slow > 2) { slow = 0; s = Math.min(1, scale * 1.08); if (!PHONE && s >= bad * 0.99 && t - badAt < 90000) s = scale; }
+      if (api.auto && Math.abs(s - scale) > 0.01) { scale = s; resize(); ft = []; if (OPT.data.big) { OPT.data.px = W * H; OPT.save(); } }
       $('stats').innerHTML = `${Math.round(1000 / avg)} frames per second<br>${W} × ${H}${gpu ? `<br>${gpu.toFixed(1)} ms of graphics work` : ''}`;
     }
   };
   const api = window.moon = window.game = { kit, adv, hurt, boss, store, auto: true, cages, foes, P, secrets, stones, FAR, END, swap, setForm, get ctl() { return ctl; }, get hearts() { return hearts; }, get saved() { return saved; }, set money(v) { money = v; hud(); }, get form() { return form; }, g: () => [gx, gy], NX, NZ, took, hts, lightOut, get main() { return main; }, sun, setSamples(n) { main.samples = n; main.dispose(); }, R, keys, cam, scene, renderer, plats, items, update, render, attack, start, restart, get mode() { return mode; }, get won() { return won; }, get money() { return money; }, set scale(s) { scale = s; resize(); }, stats: () => ({ fps: +(1000 / (ft.reduce((a, b) => a + b, 0) / ft.length)).toFixed(1), worst: Math.max(...ft), frames: ft.length, late: ft.filter(m => m > 21).length, gpu: +gpu.toFixed(2), W, H, scale: +scale.toFixed(2), dpr: devicePixelRatio, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
-  R.y = ground(R.x, 0); R.last = R.x; addEventListener('resize', resize); resize(); lap('ready'); ash.ready([...foes.map(f => f.g.root), ...plats.filter(p => p.rock).map(p => p.rock.root), ...secrets.map(q => q.m), ...adv.dusty, ...(boss.root ? [boss.root] : [])], scene); { const extra = ['water', 'lava'].map(f => { const o = new T.Mesh(pulse.geometry, guy.skins[f]); scene.add(o); return o; }); renderer.setRenderTarget(main); renderer.compile(scene, cam); extra.forEach(o => scene.remove(o)); } /* get every material ready now, so nothing stutters later */ update(1 / 60); render(); gl.finish(); lap('first picture');
+  R.y = ground(R.x, 0); R.last = R.x; addEventListener('resize', resize); if (OPT.data.big && !PHONE) { const d = OPT.dots(innerWidth, innerHeight); scale = Math.min(1, Math.max(0.55, Math.sqrt((OPT.data.px || 1.9e6) / (innerWidth * innerHeight * d * d)))); } /* Big TV: begin with the size that was smooth last time */ resize(); lap('ready'); ash.ready([...foes.map(f => f.g.root), ...plats.filter(p => p.rock).map(p => p.rock.root), ...secrets.map(q => q.m), ...adv.dusty, ...(boss.root ? [boss.root] : [])], scene); { const extra = ['water', 'lava'].map(f => { const o = new T.Mesh(pulse.geometry, guy.skins[f]); scene.add(o); return o; }); renderer.setRenderTarget(main); renderer.compile(scene, cam); extra.forEach(o => scene.remove(o)); } /* get every material ready now, so nothing stutters later */ update(1 / 60); render(); gl.finish(); lap('first picture');
   $('load').classList.add('off'); $$('#title').hidden = false; requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 };
 setTimeout(() => { try { const t = performance.now(); boot(); window.moon.loadMs = Math.round(performance.now() - t); } catch (e) { document.getElementById('load').textContent = 'The graphics could not start: ' + e.message; throw e; } }, 80);

@@ -14,7 +14,7 @@ kbd{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:
 #say{position:fixed;inset:auto 0 7vmin;text-align:center;font:400 clamp(40px,11vmin,140px)/1 "Titan One",Impact,sans-serif;text-shadow:0 .05em .2em #000,0 0 .1em #000;transition:opacity .25s;opacity:0}#say.on{opacity:1}
 #say.joke{color:#ff2a18;font-size:clamp(48px,16vmin,210px);animation:shake .09s infinite alternate}@keyframes shake{from{transform:translate(-.4vmin,.2vmin)}to{transform:translate(.4vmin,-.3vmin)}}
 #press{position:fixed;inset:16vmin 0 auto;display:flex;justify-content:center;gap:.35em;font-size:clamp(40px,10vmin,120px)}#press kbd{animation:hop .5s infinite alternate}#press kbd:nth-child(2){animation-delay:.12s}#press kbd:nth-child(3){animation-delay:.24s}@keyframes hop{to{transform:translateY(-.25em)}}
-#skip{position:fixed;right:2.4vmin;top:2vmin;font-size:clamp(16px,2.6vmin,30px);opacity:.75}
+#skip{display:flex;align-items:center;gap:.4em;position:fixed;right:2.4vmin;top:2vmin;font-size:clamp(16px,2.6vmin,30px);opacity:.75}
 #end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;background:#000;opacity:0;transition:opacity 1.2s;pointer-events:none}#end.on{opacity:1;pointer-events:auto}#end h1{margin:0;font:400 clamp(60px,20vmin,260px)/1 "Titan One",Impact,sans-serif;color:#ffd21f}#end p{margin:0;font-size:clamp(26px,6vmin,76px)}
 button{font:inherit;font-size:clamp(24px,5vmin,60px);color:#0a1020;background:#ffd21f;border:0;border-radius:.7em;padding:.35em .8em .4em .5em;display:flex;align-items:center;gap:.4em;cursor:pointer;box-shadow:0 .14em 0 #a87e00}button:focus-visible{outline:5px solid #fff;outline-offset:4px}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0}#load{position:fixed;inset:0;display:grid;place-items:center;background:#000;font-size:clamp(28px,5vmin,56px);transition:opacity .8s}#load.off{opacity:0;pointer-events:none}
@@ -26,6 +26,8 @@ button{font:inherit;font-size:clamp(24px,5vmin,60px);color:#0a1020;background:#f
 <div id="say" role="status"></div><div id="press" hidden><kbd>J</kbd><kbd>J</kbd><kbd>J</kbd></div><div id="skip"><kbd>J</kbd> Next</div>
 <div id="end"><h1>The End</h1><p id="by"></p><button id="again"><kbd>J</kbd> Next</button></div><div id="load">The End…</div>
 <script src="touch.js"></script>
+<script src="options.js"></script>
+<script src="pad.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="models.js"></script><script src="sound.js"></script><script src="save.js"></script>
 <script src="pluto/genius.js"></script><script src="pluto/iron.js"></script><script src="credits.js"></script><script src="ending.js"></script>

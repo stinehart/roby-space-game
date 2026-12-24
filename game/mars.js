@@ -93,13 +93,13 @@ const Dot = ({ T, Sound, P, R, G, FAR, cl, puff, tone, toss, ground, shake, touc
     dying(t, dt) { P.do = 'dizzy'; spin += dt * (6 + t * 14); pose(dt); dome.position.y = 0.82 + t * 5; dome.rotation.z = t * 5; root.scale.setScalar(Math.max(0.01, 1.12 - Math.max(0, t - 0.9) * 2)); for (let i = 0; i < 4; i++) puff(P.x, P.y + 2, 0, (Math.random() - 0.5) * 7, 2 + Math.random() * 6, (Math.random() - 0.5) * 5); if (t > 1.45) { dome.position.y = 0.82; dome.rotation.z = 0; return true; } return false; },
     step(dt) {
       const g = ground(P.x, 0), d = R.x - P.x; P.t -= dt; const hard = 5 - Math.ceil(P.hp); // 1 at the start, 4 for the last block
-      if (P.do === 'drop') { P.vy -= G * dt; P.y += P.vy * dt; if (P.y <= g) { P.y = g; P.squash = 0.3; shake(0.28); Sound.play('thud'); for (let i = 0; i < 50; i++) puff(P.x + Math.cos(i) * 1.6, g + 0.1, Math.sin(i) * 1.4, Math.cos(i) * 3, 1 + (i % 5) * 0.4, Math.sin(i) * 3); go('walk', 1); } }
+      if (P.do === 'drop') { P.vy -= G * dt; P.y += P.vy * dt; if (P.y <= g) { P.y = g; P.squash = 0.3; shake(0.28); Sound.play('thud', 0, P); for (let i = 0; i < 50; i++) puff(P.x + Math.cos(i) * 1.6, g + 0.1, Math.sin(i) * 1.4, Math.cos(i) * 3, 1 + (i % 5) * 0.4, Math.sin(i) * 3); go('walk', 1); } }
       else {
         P.y = g;
         if (P.do === 'walk') { P.vx = cl(d, -1, 1) * 2; if (P.t <= 0) { go('throw', 0.8); P.shot = false; } }
         else if (P.do === 'throw') { P.vx = 0; if (P.t < 0.35 && !P.shot) { P.shot = true; const n = hard > 2 ? 3 : hard; for (let i = 0; i < n; i++) toss(P.x + (i % 2 ? 1.9 : -1.9), g + 3.9, (i - (n - 1) / 2) * 4.5); } if (P.t <= 0) go('ready', 0.85); }
-        else if (P.do === 'ready') { P.vx = 0; spin += dt * 5; if (P.t <= 0) { P.dir = Math.sign(d) || 1; go('spin', 1.5); Sound.play('flip'); } }
-        else if (P.do === 'spin') { P.vx = P.dir * (8.5 + hard * 0.7); spin += dt * 17; if (Math.random() < dt * 40) puff(P.x, g + 0.1, 0.8, -P.dir * 2, 1.5, Math.random() * 2); if (P.t <= 0 || P.x < FAR + 6 || P.x > FAR + 39) { P.x = cl(P.x, FAR + 6, FAR + 39); go('dizzy', 2.6); Sound.play('thud'); wave(P.x); } }
+        else if (P.do === 'ready') { P.vx = 0; spin += dt * 5; if (P.t <= 0) { P.dir = Math.sign(d) || 1; go('spin', 1.5); Sound.play('flip', 0, P); } }
+        else if (P.do === 'spin') { P.vx = P.dir * (8.5 + hard * 0.7); spin += dt * 17; if (Math.random() < dt * 40) puff(P.x, g + 0.1, 0.8, -P.dir * 2, 1.5, Math.random() * 2); if (P.t <= 0 || P.x < FAR + 6 || P.x > FAR + 39) { P.x = cl(P.x, FAR + 6, FAR + 39); go('dizzy', 2.6); Sound.play('thud', 0, P); wave(P.x); } }
         else if (P.do === 'dizzy') { P.vx = 0; if (P.t <= 0) go('walk', 1.1 - hard * 0.15); }
         P.x = cl(P.x + P.vx * dt, FAR + 5, FAR + 40);
       }

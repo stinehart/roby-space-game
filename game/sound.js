@@ -1,7 +1,7 @@
 // Music, voices and sound effects. The music and voices are recordings in the music folder; music-studio holds the notes and the tools that made them.
 const Sound = (() => {
   const LEVEL = { music: 0.95, fx: 0.52, sting: 0.42, voice: 1 }, NEXT = { news: ['launch'], launch: ['crash'], moon: ['prezi'], mars: ['dot'], mercury: ['octopus'], pluto: ['genius'], wake: ['hurry', 'home'], home: ['twist'], twist: ['credits'] };
-  let ac, out, music, fx, sting, voice, noiseBuf, tune = '', playing = null, muted = false, hush = false, talking = null; const clips = {}, asked = {}, waiting = {};
+  let ac, out, music, fx, sting, voice, noiseBuf, tune = '', playing = null, muted = OPT.data.muted, hush = false, listen = OPT.data.listen, ear = 0, wide, shelf, thump, room, talking = null; const clips = {}, asked = {}, waiting = {};
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   const file = f => { if (asked[f]) return; asked[f] = 1; const s = document.createElement('script'); s.src = 'music/' + f + '.js'; s.onerror = () => { delete asked[f]; }; document.head.appendChild(s); };
   // a recording arrives: kept packed until the sound is on, then unpacked away from the game's own work
@@ -34,11 +34,25 @@ const Sound = (() => {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
       out = ac.createGain(); out.gain.value = muted ? 0 : 0.95; const c = ac.createDynamicsCompressor(); c.threshold.value = -8; c.ratio.value = 6; c.attack.value = 0.004; c.release.value = 0.2; out.connect(c).connect(ac.destination);
-      music = gain(LEVEL.music, out); fx = gain(LEVEL.fx, out); sting = gain(LEVEL.sting, out); voice = gain(LEVEL.voice, out);
+      // the music passes a widener, the effects a bass lift, a little room around them, and on small speakers a helper that lets you hear bass they cannot make
+      { const m = ac.createGain(), s = ac.createChannelSplitter(2), j = ac.createChannelMerger(2); m.channelCount = 2; m.channelCountMode = 'explicit'; m.connect(s); j.connect(out); const g = [0, 1, 2, 3].map(i => { const q = ac.createGain(); s.connect(q, i >> 1); q.connect(j, 0, i % 2); return q.gain; }); wide = w => g.forEach((q, i) => { q.value = (i === 0 || i === 3 ? 1 + w : 1 - w) / 2; }); music = gain(LEVEL.music, m); }
+      const bus = ac.createGain(); shelf = ac.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 95; bus.connect(shelf).connect(out);
+      { const lo = ac.createBiquadFilter(), sh = ac.createWaveShaper(), hi = ac.createBiquadFilter(), k = new Float32Array(513); for (let i = 0; i < 513; i++) k[i] = Math.tanh((i / 256 - 1) * 5) * 0.5 + 0.12 * (i / 256 - 1) ** 2; lo.type = 'lowpass'; lo.frequency.value = 110; hi.type = 'highpass'; hi.frequency.value = 130; sh.curve = k; thump = ac.createGain(); bus.connect(lo).connect(sh).connect(hi).connect(thump).connect(out); }
+      if (!window.TOUCH?.on) { const n = ac.sampleRate * 1.1 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { l += ((Math.random() * 2 - 1) - l) * (0.5 - 0.38 * i / n); d[i] = l * (1 - i / n) ** 3.2; } } const v = ac.createConvolver(); v.buffer = b; room = ac.createGain(); room.connect(v).connect(out); bus.connect(room); }
+      fx = gain(LEVEL.fx, bus); sting = gain(LEVEL.sting, bus); voice = gain(LEVEL.voice, out); tuneIn();
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       Object.keys(clips).forEach(open); playTune();
     } catch { ac = null; }
   };
+
+  // where the sound is played: small speakers, a TV, or headphones
+  const tuneIn = () => { if (!ac) return; const [w, lift, th, ro] = { laptop: [1.2, 1, 0.5, 0.1], small: [1.15, 0, 0.5, 0], tv: [1.3, 6, 0, 0.16], ears: [1.05, 4, 0, 0.14] }[listen] || [1, 0, 0, 0]; wide(w); shelf.gain.value = lift; thump.gain.value = th; if (room) room.gain.value = ro; };
+  const SUB = { boom: [50, 27, 0.9, 0.7], crumble: [44, 26, 1.1, 0.4], thud: [52, 30, 0.4, 0.45], rumble: [36, 30, 2.4, 0.4], rocket: [38, 46, 3, 0.35] };
+  // a place in the world becomes a direction: x left and right, y up, z near and far; "to" makes it fly past
+  const place = (at, dest) => { const t = ac.currentTime, a = (at.x || 0) - ear, b = at.to === undefined ? a : at.to - ear, d = at.secs || 1, far = Math.abs(at.z || 0); let n;
+    if (listen === 'ears') { n = ac.createPanner(); n.panningModel = 'HRTF'; n.distanceModel = 'inverse'; n.refDistance = 7; n.rolloffFactor = 0.45; const z = -4 + (at.z || 0) * 0.3; if (n.positionX) { n.positionX.setValueAtTime(a, t); if (b !== a) n.positionX.linearRampToValueAtTime(b, t + d); n.positionY.value = (at.y || 0) * 0.5; n.positionZ.value = z; } else n.setPosition(a, 0, z); n.connect(dest); }
+    else if (ac.createStereoPanner) { n = ac.createStereoPanner(); const p = x => Math.max(-0.9, Math.min(0.9, x / 13)), g = ac.createGain(), v = x => 1 / (1 + Math.max(0, Math.hypot(x, far * 0.5) - 9) / 16); n.pan.setValueAtTime(p(a), t); g.gain.setValueAtTime(v(a), t); if (b !== a) { n.pan.linearRampToValueAtTime(p(b), t + d); g.gain.linearRampToValueAtTime(v(b), t + d); } n.connect(g).connect(dest); n = Object.assign(n, { last: g }); }
+    else return dest; setTimeout(() => { try { n.disconnect(); n.last?.disconnect(); } catch { } }, 6000); return n; };
 
   // soft, natural effects; the musical ones are played by the orchestra
   const FX = {
@@ -58,7 +72,7 @@ const Sound = (() => {
     crumble: t => { hiss(t, 1.6, { v: 0.75, type: 'lowpass', f: 520, to: 70 }); tone(58, t, 0.9, { v: 0.6, to: 28 }); for (let i = 0; i < 14; i++) hiss(t + Math.random(), 0.06, { v: 0.24, type: 'bandpass', f: 400 + Math.random() * 1300 }); hiss(t + 0.5, 1.4, { v: 0.12, type: 'bandpass', f: 2600, to: 900, a: 0.4 }); },
     fall: t => { hiss(t, 1, { v: 0.35, type: 'bandpass', f: 1600, to: 250, a: 0.1 }); tone(420, t, 0.9, { type: 'triangle', v: 0.16, to: 70 }); },
     rocket: t => { hiss(t, 3.6, { v: 0.6, type: 'lowpass', f: 260, to: 1300, a: 0.5 }); tone(42, t, 3.2, { v: 0.6, to: 70, a: 0.4 }); },
-    whizz: t => { hiss(t, 0.9, { v: 0.5, type: 'bandpass', f: 500, to: 3200, a: 0.35 }); tone(520, t, 0.9, { type: 'triangle', v: 0.09, to: 190, a: 0.3 }); },
+    whizz: t => { hiss(t, 0.9, { v: 0.85, type: 'bandpass', f: 500, to: 3200, a: 0.35 }); tone(520, t, 0.9, { type: 'triangle', v: 0.09, to: 190, a: 0.3 }); },
     boom: t => { tone(76, t, 0.7, { v: 1, to: 26 }); hiss(t, 0.8, { v: 0.7, type: 'lowpass', f: 900, to: 90 }); for (let i = 0; i < 5; i++) hiss(t + 0.1 + Math.random() * 0.4, 0.06, { v: 0.4, type: 'bandpass', f: 500 + Math.random() * 1200 }); },
     rumble: t => { hiss(t, 2.6, { v: 0.7, type: 'lowpass', f: 160, to: 90, a: 0.6 }); tone(38, t, 2.4, { v: 0.6, to: 30, a: 0.5 }); },
     chute: t => { hiss(t, 0.35, { v: 0.9, type: 'lowpass', f: 1800, to: 300, a: 0.03 }); hiss(t + 0.3, 2, { v: 0.12, type: 'bandpass', f: 700, to: 500, a: 0.5 }); },
@@ -76,10 +90,12 @@ const Sound = (() => {
 
   return {
     got, start, tools: { tone, hiss, hz }, fx: (n, f) => { FX[n] = f; }, levels: LEVEL,
-    play: (name, n) => { if (!ac || ac.state !== 'running') return; if (clips['fx ' + name]) once('fx ' + name, sting); else FX[name]?.(ac.currentTime + 0.005, n); },
+    play: (name, n, at) => { if (!at || Math.abs((at.x || 0) - ear) < 12) window.PAD?.feel(name); if (!ac || ac.state !== 'running') return; const f = fx, s = sting, t = ac.currentTime + 0.005; try { if (at) { if (clips['fx ' + name]) sting = place(at, s); else fx = place(at, f); } if (clips['fx ' + name]) once('fx ' + name, sting); else FX[name]?.(t, n); const b = SUB[name]; if (b && (listen === 'tv' || listen === 'ears')) tone(b[0], t, b[2], { v: b[3], to: b[1], dest: f, a: 0.02 }); } finally { fx = f; sting = s; } },
+    ear: x => { ear = x; }, listen: m => { listen = m; tuneIn(); }, get muted() { return muted; },
+    demo: () => setTimeout(() => { Sound.play('whizz', 0, { x: ear - 18, to: ear + 22, secs: 0.95 }); setTimeout(() => Sound.play('boom', 0, { x: ear + 5 }), 900); }, 60), // hear the choice at once: something flies past, then lands
     tune: t => { if (t === tune) return; tune = t; if (ac) playTune(); else file(t); },
     quiet: q => { hush = q; if (ac) level(); },
-    mute: m => { muted = m; if (out) out.gain.value = m ? 0 : 0.95; },
+    mute: m => { muted = OPT.data.muted = !!m; OPT.save(); if (out) out.gain.value = m ? 0 : 0.95; },
     // spoken lines; the music steps back while someone talks
     speak: text => { const n = 'say ' + text; if (!ac || muted || !clips[n]) return; if (!clips[n].buf) { waiting[n] = () => Sound.speak(text); open(n); return; } if (talking) { talking.g.gain.setTargetAtTime(0, ac.currentTime, 0.04); try { talking.stop(ac.currentTime + 0.25); } catch { } } const s = once(n, voice); talking = s; level(); setTimeout(() => { if (talking === s) { talking = null; level(); } }, (clips[n].talk + 0.15) * 1000); },
     pause: p => { if (ac) p ? ac.suspend() : ac.resume(); },
