@@ -28,6 +28,27 @@ So the child became the writer, and I became the art and technical director. The
 
 **What I did:** set the creative and visual direction, chose the target hardware and quality bar, directed the look, motion, music and voices through repeated review, and made the product decisions. The code was written with Claude under that direction.
 
+## About Brian Stinehart
+
+**Robotics specialist, trained artist, teacher and technical communicator.** I have repaired industrial robots, taught oil painting and coached support teams. This project is where those three worlds meet.
+
+**Robotics**
+- **Stäubli Robotics, Robotics Specialist.** Repaired robot controllers and arms, and directed technicians to customer sites across the USA. Diagnosed critical faults and coordinated the repairs to keep customers' downtime short.
+- Led the TÜV certification compliance project for medical robotics, and led the North American robotics division in parts sales in the first quarter of 2024.
+- Working toward SOLIDWORKS certifications (CSWA, CSWP and Surfacing).
+
+**Art**
+- **BFA in Illustration, University of Oklahoma**, including 3D animation and colour theory. More than 10 years of illustration and classical painting.
+- **Art teacher.** Taught studio art and art history to middle and high school students, and led summer oil painting classes at the South Carolina Governor's School for the Arts and Humanities.
+- **721 Studios.** Project manager and artist for eight years.
+
+**Technology and communication**
+- **Apple, Senior Technical Advisor, Trainer and Coach.** Solved the hard cases and coached the people who take the calls.
+- **IT and support.** Second-tier technical support at Cox Automotive, six years as a freelance IT analyst, and an earlier IT contract at ABB. CompTIA A+ certified.
+- **Home lab.** Python automation, virtualization, network security and AI projects.
+
+More on [LinkedIn](https://www.linkedin.com/in/mrstinehart/).
+
 ## Art direction by Brian Stinehart
 
 - **Look:** crisp, close to real worlds with hard, clean shadows, and one signature detail: a tip that shines like a waxed chrome pearl.
@@ -40,7 +61,7 @@ So the child became the writer, and I became the art and technical director. The
 
 ![Dot, the robot boss, in his spin attack](docs/pictures/dot.jpg)
 
-A real toy robot is the starting point, and robot thinking runs through the whole project.
+I have worked on real robot arms and controllers, so I wanted the robots here to feel like machines with weight, limits and warning lights. A real toy robot is the starting point, and robot thinking runs through the whole project.
 
 - **A tracked robot that moves like one.** Roby's treads roll with the distance he really travels, his body leans and settles, he tilts with the ground under him, and he leaves tread marks behind.
 - **Remote control as a game idea.** One key hands control to the flying remote. Roby then switches to autonomous mode: he follows it, checks the edge ahead, picks the next safe rock and works out his own jump.
@@ -48,7 +69,7 @@ A real toy robot is the starting point, and robot thinking runs through the whol
 - **Robot behaviours as state machines.** Dot, the robot boss, walks, throws, charges up, spins and gets dizzy, and the light in his dome warns what comes next. [`game/mars.js`](game/mars.js)
 - **Soft tentacles.** The octopus boss has eight tentacles, each a smooth curve bent again for every frame to reach, grab, throw and wave. [`game/mercury.js`](game/mercury.js)
 
-This is simulation and character robotics. The robots live in software, inspired by a physical toy.
+This is simulation and character robotics: the robots in this project live in software, inspired by a physical toy.
 
 ## Under the hood
 
