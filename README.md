@@ -2,6 +2,10 @@
 
 # Roby's Space Game
 
+### [▶ Play the game in your browser](https://stinehart.github.io/roby-space-game/)
+
+Made for a PC with a keyboard, in Chrome. Turn the sound on.
+
 **A cinematic 3D platformer that runs in a browser tab: a custom real-time renderer, procedurally built worlds and an original symphonic score, with no game engine and no build step.**
 
 A rocket crashes on the moon. A little robot named Roby has to cross the Moon, Mars, Mercury and Pluto, rescue 60 caged aliens, beat four bosses and bring the astronauts home. The story, characters and rules are a child's own ideas, followed as written. The goal was to give them the production values of a film.
@@ -108,7 +112,7 @@ An automated player finishes all four planets, saving all 60 aliens and beating 
 
 ## Play
 
-Open `index.html` in Chrome on a PC. An internet connection is needed for Three.js and the fonts.
+**[Play online](https://stinehart.github.io/roby-space-game/)**, or download the project and open `index.html` in Chrome on a PC. An internet connection is needed for Three.js and the fonts.
 
 | Key | |
 |---|---|
