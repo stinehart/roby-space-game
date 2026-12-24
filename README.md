@@ -4,7 +4,7 @@
 
 ### [▶ Play the game in your browser](https://stinehart.github.io/roby-space-game/)
 
-Plays on a PC with a keyboard, a touch screen, or a Nintendo Switch or PS5 controller, and on iPhone, iPad and Android with touch buttons. On a phone, turn it sideways. Turn the sound on.
+One or two players. Plays on a PC with a keyboard, a touch screen, or a Nintendo Switch or PS5 controller, and on iPhone, iPad and Android with touch buttons. On a phone, turn it sideways. Turn the sound on.
 
 **A cinematic 3D platformer that runs in a browser tab: a custom real-time renderer, procedurally built worlds and an original symphonic score, with no game engine and no build step.**
 
@@ -134,6 +134,8 @@ An automated player finishes all four planets, saving all 60 aliens and beating 
 | M | Sound on or off |
 
 The arrow keys, J and B work too.
+
+**Two players:** press P, or choose 2 Players in Options. One is Roby and one is the remote control guy, together on one screen. Use two controllers, a Joy-Con each, a controller and the keyboard, or one keyboard: W A S D side for Roby, and arrows, K (water) and L (lava) for the remote control guy.
 
 ## Layout
 
