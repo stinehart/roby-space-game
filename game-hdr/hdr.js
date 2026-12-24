@@ -2,6 +2,8 @@
 // How: the game draws with WebGL, which has no HDR. Its last step writes the picture divided by M; a WebGPU canvas on top multiplies it back and may go past white.
 // Phones and screens without HDR never start any of this: they keep the normal picture.
 const HDR = window.HDR = (() => {
+  // the next planet opens in HDR too; the opening and the ending are still the normal ones
+  { const here = '../game-hdr/', go = Save.go; Save.go = page => { const n = page.replace('.html', ''); go(['moon', 'mars', 'mercury', 'pluto'].includes(n) ? here + page + location.search : page); Save.data.at = n; Save.write(); }; }
   const mq = matchMedia('(dynamic-range: high)'), force = new URLSearchParams(location.search).get('hdr'), PEAK = 6, M = 1.055 * PEAK ** (1 / 2.4);
   let gpu = null, live = false, failed = '', busy = false, tex = null, group, told = () => { };
   const wanted = () => force !== '0' && !window.TOUCH?.on && (mq.matches || force === '1') && OPT.data.hdr !== false;
