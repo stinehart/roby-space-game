@@ -36,6 +36,7 @@ button{font:inherit;font-size:clamp(26px,5.500vmin,64px);color:#0a1020;backgroun
 <div id="load"></div>`);
   document.title = "Stephen's SpaceX: " + PL.title; document.querySelector('#title h1').textContent = PL.title; document.getElementById('load').textContent = PL.title + '…'; }
 // Most light is worked out once while loading. One live shadow follows Roby.
+const PHONE = !!window.TOUCH?.on;
 const boot = () => {
   const T = THREE, $ = id => document.getElementById(id);
   const renderer = new T.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' });
@@ -163,7 +164,7 @@ const boot = () => {
   lap('light'); const bakeTex = new T.DataTexture(baked, W1, NZ + 1, T.RGBAFormat, T.HalfFloatType); bakeTex.magFilter = bakeTex.minFilter = T.LinearFilter; bakeTex.needsUpdate = true;
 
   // Tread marks are drawn into this picture as Roby drives.
-  const TX = -20, TW = 160, tracks = new T.WebGLRenderTarget(8192, 512, { depthBuffer: false, wrapS: T.RepeatWrapping, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, anisotropy: 8 });
+  const TS = Math.min(8192, renderer.capabilities.maxTextureSize), TX = -20, TW = 160, tracks = new T.WebGLRenderTarget(TS, 512, /* some phones stop at 4096 */ { depthBuffer: false, wrapS: T.RepeatWrapping, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, anisotropy: 8 });
   const stampScene = new T.Scene(), stampCam = new T.OrthographicCamera(TX, TX + TW, 4, -4, 0, 1);
   const stamps = new T.InstancedMesh(new T.PlaneGeometry(0.47, 0.13), new T.ShaderMaterial({ depthTest: false, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor,
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',
@@ -174,10 +175,10 @@ const boot = () => {
   const flushStamps = () => { if (!stamps.count) return; stamps.instanceMatrix.needsUpdate = true; renderer.autoClear = false; renderer.setRenderTarget(tracks); renderer.render(stampScene, stampCam); renderer.autoClear = true; stamps.count = 0; };
   renderer.setRenderTarget(tracks); renderer.setClearColor(0, 1); renderer.clear();
   // The picture of the tracks is used again and again along the level, so wipe the part Roby will reach next.
-  let cell = 0; const wipe = all => { tracks.scissorTest = !all; for (const k of all ? [0] : [7, 8, 9]) { if (!all) tracks.scissor.set(((cell + k) % 16 + 16) % 16 * 512, 0, 512, 512); renderer.setRenderTarget(tracks); renderer.clear(); } tracks.scissorTest = false; };
+  let cell = 0; const wipe = all => { tracks.scissorTest = !all; for (const k of all ? [0] : [7, 8, 9]) { if (!all) tracks.scissor.set(((cell + k) % 16 + 16) % 16 * TS / 16, 0, TS / 16, 512); renderer.setRenderTarget(tracks); renderer.clear(); } tracks.scissorTest = false; };
 
   const TRK = `void track(vec2 w,float k,inout vec2 grad,inout vec3 alb,inout float ao){
-    vec2 tu=vec2((w.x-(${TX.toFixed(1)}))/${TW}.,(4.-w.y)/8.);if(abs(tu.y-.5)>.48)return;vec2 e=vec2(1./8192.,1./512.);float t0=texture2D(tTrk,tu).r;
+    vec2 tu=vec2((w.x-(${TX.toFixed(1)}))/${TW}.,(4.-w.y)/8.);if(abs(tu.y-.5)>.48)return;vec2 e=vec2(1./${TS}.,1./512.);float t0=texture2D(tTrk,tu).r;
     vec2 tg=vec2(texture2D(tTrk,tu+vec2(e.x,0)).r-texture2D(tTrk,tu-vec2(e.x,0)).r,-(texture2D(tTrk,tu+vec2(0,e.y)).r-texture2D(tTrk,tu-vec2(0,e.y)).r));
     grad=mix(grad,grad*.35,t0)-tg*1.5;alb*=1.-.3*t0;ao*=1.-.25*t0;}`;
   const G = { tile: { value: tile.texture }, bake: { value: bakeTex }, trk: { value: tracks.texture }, rp: { value: new T.Vector4(0, 0, 0, 1) }, gp: { value: new T.Vector4(0, 0, 0, 1) }, inv: { value: new T.Matrix4() } };
@@ -659,8 +660,8 @@ const boot = () => {
 
     // camera
     let yaw = 0.06, dist = 17.5, high = 2.5; const onBridge = bridges.some(b => R.x > b[0] - 3 && R.x < b[1] + 3); if (onBridge) { yaw = 0.42; dist = 16; high = 3.4; } if (won) { yaw = 0.1; dist = 24; high = 1; } else if (trip) dist = 22; else if (R.x > FAR + 6) dist = 20; const fight = mode === 'play' && !won && P.st !== 'off' && P.st !== 'gone'; if (fight) dist = Math.max(20, Math.min(32, 14 + Math.abs(P.x - R.x) * 0.9)); /* keep the boss in the picture */
-    const v = { yaw, dist, high, ahead: 0, lift: 0, fast: 1 }; if (mode === 'play') adv.view(v, dt); ({ yaw, dist, high } = v);
-    const k1 = first ? 1 : Math.min(1, dt * 1.7 * v.fast); cv.ahead = (cv.ahead || 0) + (v.ahead - (cv.ahead || 0)) * k1; cv.lift = (cv.lift || 0) + (v.lift - (cv.lift || 0)) * k1; cv.yaw += (yaw - cv.yaw) * k1; cv.dist += (dist * Math.max(1, 1.45 / cam.aspect) - cv.dist) * k1; cv.high = (cv.high ?? high) + (high - (cv.high ?? high)) * k1;
+    const v = { yaw, dist, high, ahead: 0, lift: PHONE && mode === 'play' && !fight && !won ? -1.3 : 0, fast: 1 }; /* on a phone Roby stands a little higher, above the thumbs */ if (mode === 'play') adv.view(v, dt); ({ yaw, dist, high } = v);
+    const k1 = first ? 1 : Math.min(1, dt * 1.7 * v.fast); cv.ahead = (cv.ahead || 0) + (v.ahead - (cv.ahead || 0)) * k1; cv.lift = (cv.lift || 0) + (v.lift - (cv.lift || 0)) * k1; cv.yaw += (yaw - cv.yaw) * k1; cv.dist += (dist * Math.max(1, 1.45 / cam.aspect) * (PHONE && cam.aspect > 1.7 ? 0.86 : 1) - cv.dist) * k1; /* everything a little bigger on a small, wide screen */ cv.high = (cv.high ?? high) + (high - (cv.high ?? high)) * k1;
     const ty = mode === 'fall' ? cv.y : R.on || first ? R.y : R.y > cv.y + 4 ? R.y - 4 : R.y < cv.y ? R.y : cv.y; if (mode !== 'fall') cv.y += (ty - cv.y) * (first ? 1 : Math.min(1, dt * (R.y < cv.y ? 5 : 3.2))); cv.look += ((dir ? dir * 2.6 : cv.look) - cv.look) * (first ? 1 : Math.min(1, dt * 1.5));
     if (hidden) { const a = 0.1 + Math.sin(time * 0.16) * 0.4; camPos.set(R.x + Math.sin(a) * 6.6, R.y + 1.2, Math.cos(a) * 6.6); camAt.set(R.x - 1.2, R.y + 1.45, 0); }
     else { let X = mode === 'fall' ? cam.userData.fx ?? R.x : ctl === 'guy' ? R.x * 0.5 + gx * 0.5 : R.x + cv.look; cv.boss = (cv.boss || 0) + ((fight ? cl((P.x - R.x) * 0.5, -12, 12) - cv.look : 0) - (cv.boss || 0)) * (first ? 1 : Math.min(1, dt * 2.2)); X += cv.boss + cv.ahead; cam.userData.fx = X; camPos.set(X + Math.sin(cv.yaw) * cv.dist, cv.y + cv.lift + 1.9 + cv.high, Math.cos(cv.yaw) * cv.dist); camAt.set(X, cv.y + cv.lift + 1.9 - (mode === 'fall' ? Math.min(4.5, fell * 5) : 0) + (won ? 6 * cl(won - 0.2, 0, 1) : fight ? cl((P.y + (P.tall || 4) - R.y - 6) * 0.45, 0, 4) : ctl === 'guy' ? cl((gy - R.y - 3) * 0.35, 0, 2) : 0), 0); }
@@ -688,9 +689,9 @@ const boot = () => {
 
   // ---------- keep it smooth: change the resolution to suit the PC ----------
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'), gpuName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown';
-  const tq = gl.getExtension('EXT_disjoint_timer_query_webgl2'), qs = []; let gpu = 0, ft = [], lastT = 0, checked = 0, slow = 0;
+  const tq = gl.getExtension('EXT_disjoint_timer_query_webgl2'), qs = []; let from = 0, capped = 0, gpu = 0, ft = [], lastT = 0, checked = 0, slow = 0;
   const frame = t => {
-    requestAnimationFrame(frame);
+    requestAnimationFrame(frame); if (window.PAUSED) { lastT = t; return; } if (PHONE && t - lastT < 10) return; // a 120 Hz phone draws every second picture and stays cool
     const ms = t - lastT; lastT = t; if (ms > 0 && ms < 400) ft.push(ms); if (ft.length > 120) ft.shift();
     let left = Math.min(0.1, ms / 1000); while (left > 0) { update(Math.min(left, 1 / 50)); left -= 1 / 50; }
     let q; if (tq && qs.length < 4) { q = gl.createQuery(); gl.beginQuery(tq.TIME_ELAPSED_EXT, q); }
@@ -699,7 +700,7 @@ const boot = () => {
     if (qs[0] && gl.getQueryParameter(qs[0], gl.QUERY_RESULT_AVAILABLE)) { const v = gl.getQueryParameter(qs[0], gl.QUERY_RESULT) / 1e6; if (!gl.getParameter(tq.GPU_DISJOINT_EXT)) gpu = gpu ? gpu * 0.92 + v * 0.08 : v; gl.deleteQuery(qs.shift()); }
     if (t - checked > 1500 && ft.length > 30) {
       checked = t; const avg = ft.reduce((a, b) => a + b, 0) / ft.length, late = ft.filter(m => m > 21).length / ft.length; let s = scale;
-      if (late > 0.1) { s = Math.max(0.7, scale * 0.9); slow = -8; } else if (late < 0.02 && ++slow > 2) { slow = 0; s = Math.min(1, scale * 1.08); }
+      if (late > 0.1 && !(PHONE && capped)) { s = Math.max(PHONE ? 0.5 : 0.7, scale * 0.9); slow = -8; if (PHONE) { if (!from) from = avg; if (s === scale || s < 0.6) { if (avg > from * 0.92 && avg < 36) { capped = 1; s = 0.9; } } } } /* a phone saving its battery shows 30 pictures a second whatever we do: then keep them sharp */ else if (late < 0.02 && ++slow > 2) { slow = 0; s = Math.min(1, scale * 1.08); }
       if (api.auto && Math.abs(s - scale) > 0.01) { scale = s; resize(); ft = []; }
       $('stats').innerHTML = `${Math.round(1000 / avg)} frames per second<br>${W} × ${H}${gpu ? `<br>${gpu.toFixed(1)} ms of graphics work` : ''}`;
     }

@@ -5,7 +5,7 @@ const Sound = (() => {
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   const file = f => { if (asked[f]) return; asked[f] = 1; const s = document.createElement('script'); s.src = 'music/' + f + '.js'; s.onerror = () => { delete asked[f]; }; document.head.appendChild(s); };
   // a recording arrives: kept packed until the sound is on, then unpacked away from the game's own work
-  const open = async n => { const c = clips[n]; if (!ac || !c || c.buf || c.busy) return; c.busy = true; try { const r = await fetch('data:audio/aac;base64,' + c.data); c.buf = await ac.decodeAudioData(await r.arrayBuffer()); c.data = null; waiting[n]?.(); delete waiting[n]; } catch { c.busy = false; } };
+  const open = async n => { const c = clips[n]; if (!ac || !c || c.buf || c.busy || (window.TOUCH?.on && n.startsWith('say ') && !waiting[n])) return; /* phones have less memory: a spoken line is unpacked when it is needed */ c.busy = true; try { const r = await fetch('data:audio/aac;base64,' + c.data); c.buf = await ac.decodeAudioData(await r.arrayBuffer()); c.data = null; waiting[n]?.(); delete waiting[n]; } catch { c.busy = false; } };
   const got = (n, info, data) => { clips[n] = { ...info, data }; open(n); };
 
   const stopMusic = s => { if (!playing) return; const p = playing, t = ac.currentTime; playing = null; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, s / 3); p.src.stop(t + s * 2); };
@@ -81,7 +81,7 @@ const Sound = (() => {
     quiet: q => { hush = q; if (ac) level(); },
     mute: m => { muted = m; if (out) out.gain.value = m ? 0 : 0.95; },
     // spoken lines; the music steps back while someone talks
-    speak: text => { const n = 'say ' + text; if (!ac || muted || !clips[n]) return; if (!clips[n].buf) { waiting[n] = () => Sound.speak(text); return; } if (talking) { talking.g.gain.setTargetAtTime(0, ac.currentTime, 0.04); try { talking.stop(ac.currentTime + 0.25); } catch { } } const s = once(n, voice); talking = s; level(); setTimeout(() => { if (talking === s) { talking = null; level(); } }, (clips[n].talk + 0.15) * 1000); },
+    speak: text => { const n = 'say ' + text; if (!ac || muted || !clips[n]) return; if (!clips[n].buf) { waiting[n] = () => Sound.speak(text); open(n); return; } if (talking) { talking.g.gain.setTargetAtTime(0, ac.currentTime, 0.04); try { talking.stop(ac.currentTime + 0.25); } catch { } } const s = once(n, voice); talking = s; level(); setTimeout(() => { if (talking === s) { talking = null; level(); } }, (clips[n].talk + 0.15) * 1000); },
     pause: p => { if (ac) p ? ac.suspend() : ac.resume(); },
     get state() { return { on: ac?.state, tune, playing: playing?.n, ready: Object.keys(clips).filter(k => clips[k].buf).length, clips: Object.keys(clips).length, talking: !!talking }; }, get out() { return { ac, out, music, fx, sting, voice }; },
   };

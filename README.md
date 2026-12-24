@@ -4,7 +4,7 @@
 
 ### [▶ Play the game in your browser](https://stinehart.github.io/roby-space-game/)
 
-Made for a PC with a keyboard, in Chrome. Turn the sound on.
+Plays on a PC with a keyboard, and on iPhone, iPad and Android with touch buttons. On a phone, turn it sideways. Turn the sound on.
 
 **A cinematic 3D platformer that runs in a browser tab: a custom real-time renderer, procedurally built worlds and an original symphonic score, with no game engine and no build step.**
 
@@ -106,6 +106,9 @@ The score is original: 18 pieces written as data (themes, chord progressions, or
 - Folds the final reverb tail back into the opening bar, so each piece loops without a gap.
 
 The hero theme returns inverted as the last boss's theme. [`music-studio/`](music-studio/)
+
+### One game, every screen
+The same link plays on a PC and on a phone. A touch layer lays out thumb-sized controls around the notch, lets a thumb slide between the arrows, pauses when the phone is upright and turns key hints into icons. On phones the camera moves closer, spoken lines are unpacked only when needed to save memory, and the resolution follows what the device can keep smooth. [`game/touch.js`](game/touch.js)
 
 ### Tested by a robot
 An automated player finishes all four planets, saving all 60 aliens and beating every boss, while logging frame times, stalls and health. The same bot is used to retest the game as it changes. [`test-robot/`](test-robot/)

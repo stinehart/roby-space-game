@@ -49,7 +49,7 @@ const Credits = (() => {
     document.body.append(el); roll = el.querySelector('#roll'); el.querySelector('button').onclick = finish; const c = el.querySelector('canvas'); g = c.getContext('2d');
     const size = () => { c.width = innerWidth; c.height = innerHeight; h = roll.offsetHeight; }; addEventListener('resize', size); size(); document.fonts?.ready.then(size);
     let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; stars = Array.from({ length: 170 }, () => [r(), r(), 0.4 + r() * 1.7, r() * 6.3]);
-    requestAnimationFrame(() => el.classList.add('on')); let last = 0; const f = q => { if (!el) return; requestAnimationFrame(f); const dt = Math.min(0.05, (q - last) / 1000); last = q; if (!api.hold) step(dt); }; requestAnimationFrame(q => { last = q; requestAnimationFrame(f); });
+    requestAnimationFrame(() => el.classList.add('on')); let last = 0; const f = q => { if (!el) return; requestAnimationFrame(f); const dt = Math.min(0.05, (q - last) / 1000); last = q; if (!api.hold && !window.PAUSED) step(dt); }; requestAnimationFrame(q => { last = q; requestAnimationFrame(f); });
   };
   const step = dt => {
     t += dt; const H = innerHeight, u = Math.min(1, t / LEN), end = H * 0.5 + h; // the last block stops above the button

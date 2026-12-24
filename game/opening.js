@@ -179,7 +179,7 @@
     { const px = new Uint8Array(4), hf = new Uint16Array(4), gl = renderer.getContext(), warm = (s, c, rt) => { const was = []; s.traverse(o => { was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); renderer.setRenderTarget(rt); renderer.render(s, c); if (rt) renderer.readRenderTargetPixels(rt, 0, 0, 1, 1, hf); else gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); renderer.setRenderTarget(null); was.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; }); };
       look(10, 4, 14, 0, 2, 0); warm(cabin, cabCam, cabRT); warm(pad, cam, shot); for (const s of [luna, space, pad, room]) warm(s, cam, null); }
     step(1 / 60); render();
-    const ft = []; let last = 0; const frame = q => { requestAnimationFrame(frame); const ms = q - last; last = q; if (api.auto) { if (ms > 0 && ms < 400) { if (n >= 0) pace(ms); ft.push(ms); if (ft.length > 900) ft.shift(); } step(Math.min(0.05, ms / 1000)); render(); } };
+    const ft = []; let last = 0; const frame = q => { requestAnimationFrame(frame); const ms = q - last; last = q; if (api.auto && !window.PAUSED) { if (ms > 0 && ms < 400) { if (n >= 0) pace(ms); ft.push(ms); if (ft.length > 900) ft.shift(); } step(Math.min(0.05, ms / 1000)); render(); } };
     const api = window.opening = { auto: true, step, render, begin, next, start, get at() { return [n, t]; }, ft, dots, cam, renderer, get sharp() { return sharp; } }; $('load').classList.add('off'); $('on').hidden = false; $('on').focus(); requestAnimationFrame(q => { last = q; requestAnimationFrame(frame); });
   };
   setTimeout(() => { try { boot(); } catch (e) { $('load').textContent = 'The graphics could not start: ' + e.message; throw e; } }, 60);

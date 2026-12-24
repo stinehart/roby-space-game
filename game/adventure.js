@@ -32,7 +32,7 @@ const Adventure = kit => {
   let pip = null; const pipCam = new T.PerspectiveCamera(34, 1.5, 0.1, 900), pipOff = new T.Vector3();
   const peek = (secs, aim, wait = 0) => { if (pip || matchMedia('(prefers-reduced-motion: reduce)').matches) return; pip = { t: -wait, secs, aim }; };
   const pipStep = dt => { const el = $('pip'); if (!pip) { el.className = ''; return; } pip.t += dt; if (pip.t > pip.secs || !playing()) { pip = null; el.className = ''; return; } if (pip.t < 0) return; el.className = 'on'; const [x, y, w, h] = pipBox(); el.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; pipCam.aspect = w * innerWidth / (h * innerHeight); pipCam.updateProjectionMatrix(); pip.aim(pipCam, pip.t); };
-  const pipBox = () => [0.02, 0.17, 0.27, 0.34];
+  const pipBox = () => window.TOUCH?.on ? [0.36, 0.2, 0.28, 0.36] : [0.02, 0.17, 0.27, 0.34];
   const pipDraw = (renderer, main, W, H) => { if (!pip || pip.t < 0) return; const [x, y, w, h] = pipBox(), a = [x * W, (1 - y - h) * H, w * W, h * H].map(Math.round), was = sky.position.clone(); main.viewport.set(...a); main.scissor.set(...a); main.scissorTest = true; sky.position.copy(pipCam.position); sky.updateMatrixWorld(true); renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(main); renderer.render(scene, pipCam); renderer.shadowMap.autoUpdate = true; sky.position.copy(was); main.viewport.set(0, 0, W, H); main.scissor.set(0, 0, W, H); main.scissorTest = false; };
 
   // ---------- fire tails, meteors, comets and ships that whizz by ----------
