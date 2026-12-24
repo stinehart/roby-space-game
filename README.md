@@ -58,7 +58,7 @@ More on [LinkedIn](https://www.linkedin.com/in/mrstinehart/).
 - **Look:** crisp, close to real worlds with hard, clean shadows, and one signature detail: a tip that shines like a waxed chrome pearl.
 - **Destruction:** blasted things break apart and then disintegrate into dust. Defeated characters flatten and crumble away on the wind.
 - **Weight:** a slight skid and a soft poof of dust on every landing, felt by the eye but never by the controls.
-- **Sound:** a fully symphonic score in the spirit of a big-screen epic, quiet and natural effects, gentle robot voices and a deep, grand narrator.
+- **Sound:** a fully symphonic score in the spirit of a big-screen epic, quiet and natural effects, gentle robot voices and a warm storyteller who explains the story as it happens, with small subtitles.
 - **Identity:** the 721 Studios name and credits, with a logo made for the project.
 
 ## Robotics

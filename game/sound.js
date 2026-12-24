@@ -14,6 +14,10 @@ const Sound = (() => {
   const level = () => { if (music) music.gain.setTargetAtTime(LEVEL.music * (hush ? 0.6 : 1) * (talking ? 0.4 : 1), ac.currentTime, talking ? 0.08 : 0.35); };
   const once = (n, dest, v = 1) => { const c = clips[n]; if (!c?.buf) return null; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = c.buf; g.gain.value = v; s.connect(g).connect(dest); s.start(ac.currentTime, c.at); s.g = g; return s; };
 
+  // small subtitles for everything that is said, also with the sound off
+  let subs, subTo = 0; const RATE = 0.062, sub = (text, secs) => { if (!subs) { const c = document.createElement('style'); c.textContent = '#sub{position:fixed;left:50%;bottom:8.5vmin;transform:translateX(-50%);width:max-content;max-width:min(76vw,46em);padding:.22em .7em .3em;border-radius:.5em;background:#050a1cc4;color:#fff;font:600 clamp(17px,3.300vmin,44px)/1.25 Fredoka,"Trebuchet MS",sans-serif;text-align:center;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .15s;z-index:5}#sub.on{opacity:1}.touch #sub{bottom:auto;top:calc(15.500vmin + env(safe-area-inset-top,0px));max-width:44vw;font-size:min(4.400vmin,28px)}.bigtv #sub{font-size:4.400vmin;bottom:10vmin}'; document.head.append(c); subs = document.createElement('div'); subs.id = 'sub'; document.body.append(subs); } subs.textContent = text; subs.className = 'on'; subTo = performance.now() + secs * 1000; setTimeout(() => { if (performance.now() >= subTo - 30) subs.className = ''; }, secs * 1000); };
+  const spoken = () => !!talking || performance.now() < subTo;
+
   const tone = (f, t, d, { type = 'sine', v = 0.2, to = f, cut = 0, dest = fx, a = 0.008 } = {}) => {
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d);
@@ -57,7 +61,7 @@ const Sound = (() => {
   // soft, natural effects; the musical ones are played by the orchestra
   const FX = {
     jump: (t, n = 0) => { tone(210 + n * 80, t, 0.2 + n * 0.05, { type: 'triangle', v: 0.26, to: 430 + n * 170 }); hiss(t, 0.16, { v: 0.12, type: 'bandpass', f: 900, to: 2200, a: 0.02 }); },
-    laser: t => { tone(1300, t, 0.3, { v: 0.2, to: 240 }); tone(652, t, 0.34, { type: 'triangle', v: 0.16, to: 120 }); hiss(t, 0.22, { v: 0.1, type: 'bandpass', f: 4200, to: 900 }); },
+    laser: (t, n = 1) => { if (n < 0.9) { for (let i = 0; i < 4; i++) tone((n < 0.5 ? 420 : 800) + Math.random() * 200, t + i * 0.06, 0.05, { type: 'triangle', v: 0.16, to: 160 }); hiss(t, 0.3, { v: 0.14, type: 'bandpass', f: 1800, to: 500 }); if (n < 0.5) return; } tone(1300 * (n < 0.9 ? 0.75 : 1), t, 0.3, { v: 0.2, to: 240 }); tone(652, t, 0.34, { type: 'triangle', v: 0.16, to: 120 }); hiss(t, 0.22, { v: 0.1, type: 'bandpass', f: 4200, to: 900 }); },
     punch: t => { hiss(t, 0.1, { v: 0.4, type: 'lowpass', f: 1400, to: 200 }); tone(170, t, 0.15, { v: 0.6, to: 55 }); },
     flip: t => hiss(t, 0.4, { v: 1.1, type: 'bandpass', f: 500, to: 2600, a: 0.1 }),
     hurt: t => { tone(230, t, 0.28, { type: 'triangle', v: 0.4, to: 90 }); hiss(t, 0.18, { v: 0.3, type: 'lowpass', f: 900, to: 200 }); },
@@ -97,8 +101,10 @@ const Sound = (() => {
     quiet: q => { hush = q; if (ac) level(); },
     mute: m => { muted = OPT.data.muted = !!m; OPT.save(); if (out) out.gain.value = m ? 0 : 0.95; },
     // spoken lines; the music steps back while someone talks
-    speak: text => { const n = 'say ' + text; if (!ac || muted || !clips[n]) return; if (!clips[n].buf) { waiting[n] = () => Sound.speak(text); open(n); return; } if (talking) { talking.g.gain.setTargetAtTime(0, ac.currentTime, 0.04); try { talking.stop(ac.currentTime + 0.25); } catch { } } const s = once(n, voice); talking = s; level(); setTimeout(() => { if (talking === s) { talking = null; level(); } }, (clips[n].talk + 0.15) * 1000); },
+    speak: text => { const n = 'say ' + text; if (!ac || muted || ac.state !== 'running' || !clips[n]) { sub(text, text.length * RATE + 0.9); return; } if (!clips[n].buf) { waiting[n] = () => Sound.speak(text); open(n); return; } if (talking) { talking.g.gain.setTargetAtTime(0, ac.currentTime, 0.04); try { talking.stop(ac.currentTime + 0.25); } catch { } } const s = once(n, voice); talking = s; level(); sub(text, clips[n].talk + 0.3); setTimeout(() => { if (talking === s) { talking = null; level(); } }, (clips[n].talk + 0.15) * 1000); },
+    // Roby's own quick remarks; they never cut the storyteller off
+    quip: text => { const n = 'say ' + text, c = clips[n], busy = spoken(); if (ac && !muted && c && !c.buf) { waiting[n] = () => Sound.quip(text); open(n); return; } if (ac && !muted && c) once(n, voice, 0.95); if (!busy) sub(text, (c?.talk || 1) + 0.3); },
     pause: p => { if (ac) p ? ac.suspend() : ac.resume(); },
-    get state() { return { on: ac?.state, tune, playing: playing?.n, ready: Object.keys(clips).filter(k => clips[k].buf).length, clips: Object.keys(clips).length, talking: !!talking }; }, get out() { return { ac, out, music, fx, sting, voice }; },
+    get state() { return { on: ac?.state, tune, playing: playing?.n, ready: Object.keys(clips).filter(k => clips[k].buf).length, clips: Object.keys(clips).length, talking: spoken(), sub: subs?.className ? subs.textContent : '' }; }, get out() { return { ac, out, music, fx, sting, voice }; },
   };
 })();

@@ -11,6 +11,7 @@
 [hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:700 24px/1.2 Fredoka,"Trebuchet MS",sans-serif;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 kbd{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .35em;font:inherit;color:#0a1020;background:#fff;border-radius:.38em;box-shadow:0 .16em 0 #9aa3b5}
+html:not(.touch) #sub{bottom:1.6vmin}
 #say{position:fixed;inset:auto 0 7vmin;text-align:center;font:400 clamp(40px,11vmin,140px)/1 "Titan One",Impact,sans-serif;text-shadow:0 .05em .2em #000,0 0 .1em #000;transition:opacity .25s;opacity:0}#say.on{opacity:1}
 #say.joke{color:#ff2a18;font-size:clamp(48px,16vmin,210px);animation:shake .09s infinite alternate}@keyframes shake{from{transform:translate(-.4vmin,.2vmin)}to{transform:translate(.4vmin,-.3vmin)}}
 #press{position:fixed;inset:16vmin 0 auto;display:flex;justify-content:center;gap:.35em;font-size:clamp(40px,10vmin,120px)}#press kbd{animation:hop .5s infinite alternate}#press kbd:nth-child(2){animation-delay:.12s}#press kbd:nth-child(3){animation-delay:.24s}@keyframes hop{to{transform:translateY(-.25em)}}
