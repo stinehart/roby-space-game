@@ -122,15 +122,18 @@ An automated player finishes all four planets, saving all 60 aliens and beating 
 
 | Key | |
 |---|---|
-| Arrows | Move |
-| J | Jump, up to three times |
+| W A S D | Move. W also jumps, S drops fast. They fly the remote control guy too |
+| Space | Jump, up to three times |
 | X | Laser |
-| B | Punch |
+| E | Punch |
 | F | Flip |
-| A | Switch between Roby and the remote control guy |
-| Space | Elf hat |
+| Q | Switch between Roby and the remote control guy |
+| C | Elf hat |
 | 1, 2 | Water and lava powers |
+| O | Options |
 | M | Sound on or off |
+
+The arrow keys, J and B work too.
 
 ## Layout
 

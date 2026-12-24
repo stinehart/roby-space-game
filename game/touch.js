@@ -4,6 +4,11 @@
 // To try the phone version on a PC: add ?touch=1 to the address.
 window.pauseFor = (() => { const why = new Set(); return (w, on, quiet) => { on ? why.add(w) : why.delete(w); window.PAUSED = why.size > 0; if (quiet) { try { Sound.pause(on); } catch { } } }; })(); // the game waits while anybody asks for it
 const TOUCH = window.TOUCH = (() => {
+  // ---------- the PC keys: W A S D to move, Space to jump, the action keys close around them (Brian's wish, 24 December 2026) ----------
+  // Inside the game every action keeps its first name: arrows, j jump, x laser, b punch, f flip, a switch, ' ' elf hat. Only a real key press is translated, so the
+  // touch buttons, controllers and test robots go on as before. Stephen's first keys (arrows, J, X, B, F) still work too.
+  const PC = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight', ' ': 'j', e: 'b', q: 'a', c: ' ' }, NAME = { '↑': 'W', '←': 'A', '↓': 'S', '→': 'D', J: 'Space', B: 'E', A: 'Q', Space: 'C' };
+  for (const n of ['keydown', 'keyup']) addEventListener(n, e => { if (!e.isTrusted || (n === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey))) return; const raw = e.key, k = PC[raw.length === 1 ? raw.toLowerCase() : raw]; if (!k) return; if (raw === ' ') e.preventDefault(); Object.defineProperty(e, 'key', { value: k }); }, true);
   const ask = new URLSearchParams(location.search).get('touch'); try { if (ask) sessionStorage.touch = ask; } catch { }
   let forced = ask; try { forced = sessionStorage.touch; } catch { }
   const on = forced ? forced === '1' : matchMedia('(hover:none) and (pointer:coarse)').matches, can = on || navigator.maxTouchPoints > 0; // on: a phone or tablet. can: a PC with a touch screen
@@ -21,7 +26,7 @@ const TOUCH = window.TOUCH = (() => {
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.500.9l12-7.500a1 1 0 0 0 0-1.800l-12-7.500A1 1 0 0 0 7 4.500z"/></svg>', tap: svg('M9 12V5.500a1.700 1.700 0 0 1 3.400 0V11l4.700 1a2.300 2.300 0 0 1 1.900 2.500l-.5 3.500a3.500 3.500 0 0 1-3.500 3h-2.700a4 4 0 0 1-3.200-1.600L5.500 14.900a1.500 1.500 0 0 1 2.300-2zM5.500 5.500a5.200 5.200 0 0 1 10.400 0'),
     share: svg('M12 15V3M8 6.500L12 3l4 3.500M7 10.500H5.500v10h13v-10H17'),
   };
-  const css = document.createElement('style'); css.textContent = `kbd svg{width:1.25em;height:1.25em}kbd.pad{padding:0;min-width:0;background:none;box-shadow:none}kbd.pad svg{width:1.8em;height:1.8em}:root{--u:min(1vmin,6.200px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+  const css = document.createElement('style'); css.textContent = `kbd svg{width:1.25em;height:1.25em}.wasd{display:inline-grid;grid-template-columns:repeat(3,auto);gap:.16em .14em;font-style:normal}.wasd kbd:first-child{grid-column:2}.wasd kbd:nth-child(2){grid-column:1}:root:not([data-by=keys]) .wasd kbd:not(:nth-child(4)),:root:not([data-by=keys]) .go{display:none}#hud .wasd{display:inline-flex}#big kbd.wide{font-size:.5em}.go{font-style:normal}kbd.pad{padding:0;min-width:0;background:none;box-shadow:none}kbd.pad svg{width:1.8em;height:1.8em}:root{--u:min(1vmin,6.200px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 .touch,.touch body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .touch #keys,.touch #keys2,.touch #stats,.touch #tv{display:none!important}.touch button:focus-visible{outline:none}
 .touch #hud{padding:calc(2.4vmin + var(--st)) calc(2.4vmin + var(--sr)) 0 calc(3vmin + var(--sl))}.touch #counts{right:calc(3vmin + var(--sr));top:calc(2vmin + var(--st))}.touch #hearts svg{width:min(10vmin,58px)}.touch #counts{font-size:min(8vmin,56px)}.touch #counts img{width:min(12vmin,90px)}
@@ -45,7 +50,7 @@ const TOUCH = window.TOUCH = (() => {
 @media(prefers-reduced-motion:reduce){#turn svg{animation:none;transform:rotate(90deg)}}`; document.head.append(css);
 
   const send = (type, key) => dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true })), tapKey = k => { send('keydown', k); send('keyup', k); };
-  let by = on ? 'touch' : 'keys', dressAll = () => { }; const changed = [];
+  let by = on ? 'touch' : 'keys'; root.dataset.by = by; let dressAll = () => { }; const changed = [];
   document.body.insertAdjacentHTML('beforeend', `<div id="tc"><div id="pad" class="hit"><i id="pU" class="tb">${ICON.up}</i><i id="pL" class="tb">${ICON.left}</i><i id="pR" class="tb">${ICON.right}</i><i id="pD" class="tb">${ICON.down}</i></div>${[['bJ', 'j', 'jump', 'Jump', ' main'], ['bX', 'x', 'laser', 'Laser'], ['bB', 'b', 'punch', 'Punch'], ['bF', 'f', 'flip', 'Flip'], ['bA', 'a', 'swap', 'Switch'], ['bH', ' ', 'hat', 'Elf hat'], ['bM', 'm', 'sound', 'Sound'], ['b1', '1', 'drop', 'Water'], ['b2', '2', 'fire', 'Lava']].map(([id, k, i, name, c = '']) => `<div id="${id}" class="tb hit${c}" role="button" aria-label="${name}" data-k="${k}">${ICON[i]}</div>`).join('')}</div>
 <div id="turn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.400" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.500" width="10" height="19" rx="2.200" fill="#0a1430"/><path d="M10.500 5h3" stroke-linecap="round"/></svg>Turn your phone</div>`);
   const $ = id => document.getElementById(id), tc = $('tc'), pad = $('pad');
@@ -64,10 +69,10 @@ const TOUCH = window.TOUCH = (() => {
 
   // ---------- key hints become pictures of what the player is holding ----------
   const KEYS = { J: 'jump', X: 'laser', B: 'punch', F: 'flip', A: 'swap', '→': 'right', '←': 'left', '↑': 'up', '↓': 'down', 1: 'drop', 2: 'fire', Space: 'hat' };
-  const draw = k => { const w = k.dataset.key ??= k.textContent.trim(), pad = by !== 'touch' && by !== 'keys' && api.glyph?.(w), html = pad ? pad : by === 'touch' && KEYS[w] ? (w !== 'J' ? ICON[KEYS[w]] : k.closest('#press') ? ICON.tap : k.closest('button,#next,#skip,.skip') ? ICON.play : ICON.jump) : null; k.classList.toggle('pad', !!pad); if (html) { if (k.shown !== html) { k.innerHTML = html; k.shown = html; } } else if (k.shown) { k.textContent = w; k.shown = null; } };
+  const draw = k => { const w = k.dataset.key ??= k.textContent.trim(), pad = by !== 'touch' && by !== 'keys' && api.glyph?.(w), html = pad ? pad : by === 'touch' && KEYS[w] ? (w !== 'J' ? ICON[KEYS[w]] : k.closest('#press') ? ICON.tap : k.closest('button,#next,#skip,.skip') ? ICON.play : ICON.jump) : by === 'keys' ? NAME[w] : null; k.classList.toggle('pad', !!pad); k.classList.toggle('wide', html === 'Space'); if (html) { if (k.shown !== html) { k.innerHTML = html; k.shown = html; } } else if (k.shown) { k.textContent = w; k.shown = null; } };
   const dress = n => { if (n.nodeType !== 1) return; for (const k of n.matches('kbd') ? [n] : n.querySelectorAll('kbd')) if (!k.classList.contains('asis')) draw(k); }; dressAll = () => dress(document.body);
   new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(dress))).observe(document.body, { childList: true, subtree: true }); addEventListener('DOMContentLoaded', dressAll); setTimeout(dressAll);
-  const setBy = m => { if (m === by) return; by = m; root.classList.toggle('touch', on || by === 'touch'); if (by !== 'touch') letGo(); dressAll(); changed.forEach(f => f(by)); };
+  const setBy = m => { if (m === by) return; by = root.dataset.by = m; root.classList.toggle('touch', on || by === 'touch'); if (by !== 'touch') letGo(); dressAll(); changed.forEach(f => f(by)); };
   // "Next" is a button here, and the big "jump, jump, jump" of the ending takes a tap anywhere
   addEventListener('click', e => { if (e.target.closest?.('#next,#skip,.skip')) tapKey('j'); else { const p = $('press'); if (by === 'touch' && p && !p.hidden) tapKey('j'); } });
 
@@ -89,6 +94,6 @@ const TOUCH = window.TOUCH = (() => {
   // ---------- show the buttons only while playing by touch; a real keyboard or a controller hides them ----------
   addEventListener('keydown', e => { if (e.isTrusted) setBy('keys'); }, true); addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setBy('touch'); }, true);
   let quiet = null; setInterval(() => { const g = window.game; tc.classList.toggle('on', by === 'touch' && !!g && g.mode === 'play' && !g.won && !window.PAUSED); let m = false; try { m = Sound.muted; } catch { } if (m !== quiet) { quiet = m; $('bM').innerHTML = m ? ICON.quiet : ICON.sound; } if (!g) return; const f = g.ctl === 'guy'; if (f !== fly) { fly = f; tc.classList.toggle('fly', f); letGo(); } $('bH').classList.toggle('used', !!g.R.hatUsed); $('b1').classList.toggle('set', g.form === 'water'); $('b2').classList.toggle('set', g.form === 'lava'); }, 80);
-  const api = { on, can, iOS, alone, ICON, svg, send, tapKey, get by() { return by; }, set by(m) { setBy(m); }, onChange: f => changed.push(f), dress: () => dressAll(), homeCard, barred, glyph: null };
+  const api = { on, can, NAME, iOS, alone, ICON, svg, send, tapKey, get by() { return by; }, set by(m) { setBy(m); }, onChange: f => changed.push(f), dress: () => dressAll(), homeCard, barred, glyph: null };
   return api;
 })();

@@ -28,12 +28,12 @@ button{font:inherit;font-size:clamp(26px,5.500vmin,64px);color:#0a1020;backgroun
 #stats{position:fixed;left:2.4vmin;bottom:2vmin;font-size:14px;line-height:1.35;opacity:.65;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;pointer-events:none}
 #boss{position:absolute;left:50%;top:9.500vmin;transform:translateX(-50%);display:flex;align-items:center;gap:.8vmin}#boss b{width:clamp(44px,9vmin,108px);aspect-ratio:1;border-radius:1.4vmin;border:.5vmin solid #fff;background:linear-gradient(90deg,#0000 40%,#ffc22e 40% 60%,#0000 60%),linear-gradient(#0000 40%,#ffc22e 40% 60%,#0000 60%),#d3142a}
 #boss i{width:clamp(56px,11vmin,140px);height:clamp(22px,4.600vmin,56px);border-radius:.8vmin;border:.45vmin solid #fff;background:#2a1018;overflow:hidden}#boss u{display:block;height:100%;background:linear-gradient(#ff7a5a,#ff2440 45%,#b40a24);transition:width .25s}
-#keys,#keys2{position:absolute;right:2.4vmin;bottom:2vmin;display:flex;gap:1.1em;font-size:clamp(15px,2.500vmin,28px)}
-@media(max-height:700px){#keys span:nth-child(n+6){display:none}}`; document.head.append(st);
+#keys,#keys2{position:absolute;right:2.4vmin;bottom:2vmin;display:flex;align-items:flex-end;gap:1.1em;font-size:clamp(15px,2.500vmin,28px)}
+@media(max-height:700px){#keys>span:nth-child(n+7){display:none}}`; document.head.append(st);
   document.body.insertAdjacentHTML('afterbegin', `<canvas id="c" aria-label="The game"></canvas>
 <div id="ouch"></div><div id="hud" hidden><div id="hearts"></div><div id="heat" role="img" aria-label="Laser power">${TOUCH.ICON.laser}<i><u></u></i></div><div id="counts"><div id="money"><img alt="Remotes"><b>0</b></div><div id="saved"><img alt="Aliens saved"><b>0/15</b></div></div><div id="boss" hidden></div><div id="hat" hidden>Elf hat <b></b></div>
-<div id="keys"><span><kbd>J</kbd> Jump</span><span><kbd>X</kbd> Laser</span><span><kbd>B</kbd> Punch</span><span><kbd>F</kbd> Flip</span><span><kbd>A</kbd> Switch</span><span><kbd>Space</kbd> Elf hat</span><span><kbd>M</kbd> Sound</span></div>
-<div id="keys2" hidden><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Fly</span><span><kbd>1</kbd> Water</span><span><kbd>2</kbd> Lava</span><span><kbd>A</kbd> Roby</span></div></div>
+<div id="keys"><span><i class="wasd"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></i> Move</span><span><kbd>J</kbd> Jump</span><span><kbd>X</kbd> Laser</span><span><kbd>B</kbd> Punch</span><span><kbd>F</kbd> Flip</span><span><kbd>A</kbd> Switch</span><span><kbd>Space</kbd> Elf hat</span><span><kbd>M</kbd> Sound</span></div>
+<div id="keys2" hidden><span><i class="wasd"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></i> Fly</span><span><kbd>1</kbd> Water</span><span><kbd>2</kbd> Lava</span><span><kbd>A</kbd> Roby</span></div></div>
 <div id="signs"></div><div id="big"></div><div id="stats"></div><div id="fade"></div>
 <section id="title" class="screen" hidden><h1></h1><button id="play"><kbd>J</kbd> Play</button></section>
 <section id="done" class="screen" hidden><h1>You did it!</h1><button id="again"><kbd>J</kbd> Go</button></section>
@@ -426,7 +426,7 @@ const boot = () => {
   const hud = () => { $$('#ouch').classList.toggle('low', hearts > 0 && hearts <= 1); $$('#hearts').innerHTML = [0, 1, 2, 3].map(i => heartSvg(cl(hearts - i, 0, 1))).join(''); $$('#money b').textContent = money; $$('#saved b').textContent = saved + '/' + cages.length; };
   const say = (html, ms = 1700) => { const b = $$('#big'); b.innerHTML = html; b.className = ''; void b.offsetWidth; b.className = 'on'; b.style.animationDuration = ms + 'ms'; };
   const signs = PLAN.map((p, i) => p.sign && { p: plats[i + 1 + (p.signOn || 0)], html: p.sign.split(' ').map(k => `<kbd>${k}</kbd>`).join('') }).filter(Boolean);
-  signs.push({ at: [0, 0], need: true, html: '' }); signs.unshift({ at: [3.5, 3.6], html: '<kbd>→</kbd>' });
+  signs.push({ at: [0, 0], need: true, html: '' }); signs.unshift({ at: [3.5, 3.6], html: '<kbd>→</kbd><i class="go">➜</i>' });
   for (const s of signs) { s.el = document.createElement('div'); s.el.innerHTML = s.html; $$('#signs').append(s.el); }
   const topAt = (p, x) => p.land ? ground(x, 0) : p.y;
 
@@ -611,7 +611,7 @@ const boot = () => {
     if (won) { if (won > LEN + 0.6) { if (k === 'j' || k === 'Enter') again(); } else if (won > 0.8) won = Math.max(won, LEN - 1.8); return; }
     if (mode !== 'play') return;
     if (k === 'a') { swap(); return; } if (ctl === 'guy' && (k === '1' || k === '2')) { const f = k === '1' ? 'water' : 'lava'; setForm(form === f ? 'normal' : f); return; }
-    if (R.auto && k === 'f') return; if (k === 'j') { if (R.held) R.saveMe = true; else R.want = 0.14; } if ('xbf'.includes(k) && !keys[' ']) attack(k);
+    if (R.auto && k === 'f') return; if (k === 'j' || (k === 'ArrowUp' && TOUCH.by === 'keys' && ctl !== 'guy')) { if (R.held) R.saveMe = true; else R.want = 0.14; } if ('xbf'.includes(k) && !keys[' ']) attack(k);
     if ((k === ' ' && !R.hatUsed) || (k === 'x' && keys[' '])) { R.hat = 900; R.hatUsed = true; Sound.play('hat'); $$('#hat').hidden = false; }
   });
   addEventListener('keyup', e => { delete keys[e.key.length === 1 ? e.key.toLowerCase() : e.key]; }); addEventListener('blur', () => { for (const k in keys) delete keys[k]; });
@@ -635,7 +635,7 @@ const boot = () => {
       if (dir) { const want = dir * Math.PI / 2; R.a += cl(want - R.a, -9 * dt, 9 * dt); } else if (Math.abs(R.a) < 1.5) R.a = Math.min(Math.PI / 2, R.a + 3 * dt);
       if (R.want > 0) { const j = R.jumps; jump(); if (R.jumps > j) R.want = 0; }
       if (R.air) {
-        const was = R.y; R.vy -= 13 * dt; if (R.chute) R.vy = Math.max(R.vy, -4.5); R.y += R.vy * dt;
+        const was = R.y; const down = keys.ArrowDown && TOUCH.by === 'keys' && ctl !== 'guy'; R.vy -= (down ? 45 : 13) * dt; if (R.chute) R.vy = Math.max(R.vy, down ? -9 : -4.5); else if (down) R.vy = Math.max(R.vy, Math.min(-18, R.vy + 32 * dt)); /* S: down fast (suggested) */ R.y += R.vy * dt;
         if (R.vy <= 0) for (const p of plats) { if (p.state === 'fall' || p.state === 'back' || R.x < p.x0 - 0.45 || R.x > p.x1 + 0.45) continue; const y = topAt(p, cl(R.x, p.x0, p.x1)); if (was >= y - 0.7 && R.y <= y) {
           const hard = -R.vy; R.y = y; R.vy = 0; R.air = false; R.jumps = 0; R.on = p; R.squash = Math.min(0.24, hard * 0.013); R.spin = 0; if (!p.breaks) lastSafe = p; if (hard > 5) { Sound.play('thud'); shake = Math.max(shake, Math.min(0.14, hard * 0.006)); for (let i = 0; i < Math.min(60, hard * 3); i++) { const a = i * 2.4, q = 0.7 + (i % 7) * 0.22; puff(R.x + Math.cos(a) * 0.8, y + 0.05, Math.sin(a) * 0.8, Math.cos(a) * q, 0.6 + (i % 5) * 0.3, Math.sin(a) * q); } } break; } }
         if (R.air) adv.edge();
