@@ -1,0 +1,42 @@
+// Everything that is spoken. who: which character; say: how it is spelled for the voice, when that differs; dur: the longest it may last, in seconds.
+const CAST = {
+  narrator: { mix: { bm_george: 1 }, speed: 0.92, pitch: 1.05, hall: 0.13, low: 1.5, bright: 5, air: 4 },
+  helper: { mix: { af_heart: 1 }, speed: 0.98, pitch: 1.02, hall: 0.06, bright: 1, air: 1 },
+  alien: { mix: { bf_emma: 0.5, af_heart: 0.5 }, speed: 0.98, pitch: 1.08, hall: 0.1, bright: 1, air: 1 },
+  astronaut: { mix: { am_michael: 1 }, speed: 1, pitch: 1, hall: 0.1, bright: 3, air: 2 },
+  octopus: { mix: { am_fenrir: 1 }, speed: 0.95, pitch: 0.9, hall: 0.2, low: 2, bright: 3, air: 3 },
+  genius: { mix: { am_onyx: 1 }, speed: 0.92, pitch: 1.04, hall: 0.2, low: 0, bright: 8, air: 7 },
+  joke: { mix: { bm_lewis: 0.5, am_fenrir: 0.5 }, speed: 0.85, pitch: 0.8, hall: 0.4, low: 3, bright: 3, air: 3, twin: 1 },
+};
+const LINES = [
+  ['narrator', 'Breaking news!'], ['narrator', 'The astronauts are testing a new rocket!'], ['narrator', 'And Roby is on board!'], ['narrator', 'Three!', 1], ['narrator', 'Two!', 1], ['narrator', 'One!', 1], ['narrator', 'Blast off!'],
+  ['narrator', 'It is flying to the moon!', 2.4], ['narrator', 'Oh no! Something is wrong!', 3.2], ['narrator', 'Crash! The rocket is on the moon!'],
+  ['helper', 'Roby! We are on the moon!'], ['helper', "Let's go!"], ['alien', 'Help! We can help you!'], ['alien', 'Wake up! We can help you!'], ['astronaut', 'Build a new rocket! Fast!'], ['astronaut', 'Everybody in!'], ['astronaut', 'Thank you, Roby!'],
+  ['octopus', 'Got you!'], ['genius', 'I have all the powers!'], ['joke', 'Our joke wins!'],
+  // new narration (suggested)
+  ['narrator', 'The Moon. Silent. Frozen. And not as empty as it looks.'], ['narrator', 'Mars. The red planet. Where the machines never sleep.'], ['narrator', 'Mercury. Hotter than fire. And something here is hungry.'], ['narrator', 'Pluto. The edge of everything. The Evil Genius is waiting.'],
+  ['narrator', 'And so, one little robot brought them all home.'], ['narrator', 'The end.'],
+  // the story of every planet, from Stephen's notes; the wording is suggested
+  ['narrator', "The rocket crashed on the moon, and Roby is the only one who can help. He must cross four planets to bring everyone home."],
+  ['narrator', "The aliens are locked in cages. Save all fifteen! And look out for the first bad brother, Prezi the present."],
+  ['narrator', "Prezi the present! Jump over his shock waves. Then be brave, get close, strike, and back away!"],
+  ['narrator', "One bad brother down, three to go. Next stop, Mars!"],
+  ['narrator', "Mars! The Evil Genius is stealing the aliens' homes, one planet at a time."],
+  ['narrator', "Wild whirlwinds will throw you sky high. And at the end, Dot the robot is waiting."],
+  ['narrator', "Dot the robot! When he spins, hide, or jump up high. When he is dizzy, it is your turn!"],
+  ['narrator', "Two bad brothers down. Next stop, Mercury!"],
+  ['narrator', "Mercury, right beside the sun. Fifteen more aliens are calling for help."],
+  ['narrator', "Hold on tight to the zip line. And do not let the alien octopus grab you!"],
+  ['narrator', "The alien octopus! His bombs go boom, and he wants to eat you. Dodge, get close, and strike!"],
+  ['narrator', "Three bad brothers down. Only the Evil Genius is left."],
+  ['narrator', "Pluto, the edge of everything. This is where the Evil Genius hides."],
+  ['narrator', "He has all of his brothers' powers. The last fifteen aliens need you. Be brave, Roby!"],
+  ['narrator', "The Evil Genius! He has every power there is. Watch him, dodge, and strike when he rests."],
+  ['narrator', "He ate the super star! Now he is even stronger!"],
+  ['narrator', "You did it, Roby! All four bad brothers are beaten!"],
+  ['narrator', "Look out above!"],
+  ['narrator', "Run, Roby! Run!"],
+  ['narrator', "A flying saucer! Dodge the laser!"],
+  ['narrator', "Up, up, and away!"],
+  ['narrator', "Hold on tight!"],
+];

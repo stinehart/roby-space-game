@@ -1,0 +1,116 @@
+<p align="center"><img src="docs/pictures/721-studios-logo.svg" width="360" alt="721 Studios"></p>
+
+# Roby's Space Game
+
+**A cinematic 3D platformer that runs in a browser tab: a custom real-time renderer, procedurally built worlds and an original symphonic score, with no game engine and no build step.**
+
+A rocket crashes on the moon. A little robot named Roby has to cross the Moon, Mars, Mercury and Pluto, rescue 60 caged aliens, beat four bosses and bring the astronauts home. The story, characters and rules are a child's own ideas, followed as written. The goal was to give them the production values of a film.
+
+## The idea: a toy, a child and Christmas
+
+It started with a remote control toy robot at Christmas. In a child's hands it stopped being a toy: it was an explorer who falls out of a crashed rocket, crosses four planets and stands up to four bad-guy brothers. I wanted to know what happens when you take that imagination seriously.
+
+So the child became the writer, and I became the art and technical director. The toy became Roby, tank treads and all. Its remote control became a flying sidekick with powers of its own. The child's rules became the game's rules. This project is my study of how play, robotics, art and code can bring a child's imagination to life.
+
+| | |
+|---|---|
+| ![Moon](docs/pictures/moon.jpg) | ![Mars](docs/pictures/mars.jpg) |
+| ![Mercury](docs/pictures/mercury.jpg) | ![Pluto](docs/pictures/pluto.jpg) |
+
+## Credits
+
+| Role | |
+|---|---|
+| Written and created by | Stephen |
+| Art and technical direction | **Brian Stinehart** |
+| Produced by | **Brian Stinehart and 721 Studios** |
+| Engineering partner | Claude by Anthropic (AI-assisted development) |
+
+**What I did:** set the creative and visual direction, chose the target hardware and quality bar, directed the look, motion, music and voices through repeated review, and made the product decisions. The code was written with Claude under that direction.
+
+## Art direction by Brian Stinehart
+
+- **Look:** crisp, close to real worlds with hard, clean shadows, and one signature detail: a tip that shines like a waxed chrome pearl.
+- **Destruction:** blasted things break apart and then disintegrate into dust. Defeated characters flatten and crumble away on the wind.
+- **Weight:** a slight skid and a soft poof of dust on every landing, felt by the eye but never by the controls.
+- **Sound:** a fully symphonic score in the spirit of a big-screen epic, quiet and natural effects, gentle robot voices and a deep, grand narrator.
+- **Identity:** the 721 Studios name and credits, with a logo made for the project.
+
+## Robotics
+
+![Dot, the robot boss, in his spin attack](docs/pictures/dot.jpg)
+
+A real toy robot is the starting point, and robot thinking runs through the whole project.
+
+- **A tracked robot that moves like one.** Roby's treads roll with the distance he really travels, his body leans and settles, he tilts with the ground under him, and he leaves tread marks behind.
+- **Remote control as a game idea.** One key hands control to the flying remote. Roby then switches to autonomous mode: he follows it, checks the edge ahead, picks the next safe rock and works out his own jump.
+- **An autonomous test robot.** It senses hazards, decides, acts, and plays the entire game by itself, rescuing all 60 aliens. In boss fights its reaction delay is adjustable, so the difficulty could be tuned for quick and slow players. [`test-robot/`](test-robot/)
+- **Robot behaviours as state machines.** Dot, the robot boss, walks, throws, charges up, spins and gets dizzy, and the light in his dome warns what comes next. [`game/mars.js`](game/mars.js)
+- **Soft tentacles.** The octopus boss has eight tentacles, each a smooth curve bent again for every frame to reach, grab, throw and wave. [`game/mercury.js`](game/mercury.js)
+
+This is simulation and character robotics. The robots live in software, inspired by a physical toy.
+
+## Under the hood
+
+**Data-driven set pieces.** Each planet is a short list of floating rocks, and a few words on a rock switch on an event: whirlwinds with a guided parachute landing, zip lines, telegraphed meteor strikes, a meteorite chase that tears up the path behind the player, and a flying saucer that locks on before it fires. A camera director blends sweeps, low angles and wide shots, and draws a second live view into the same frame for picture-in-picture. [`game/adventure.js`](game/adventure.js)
+
+**Boss fights that reward nerve.** Strikes only land up close and while the boss is resting. Three in a row trigger a telegraphed shock wave, so the player has to dash in, strike and retreat. The balance was tuned with simulated fights at several reaction speeds, including one that only fires from a distance, which loses.
+
+### Rendering
+- **Three.js r159 used as a thin GPU layer.** Bloom, ACES filmic tone mapping, colour grading and grain are a custom post-processing chain.
+- **Procedural geometry.** Characters, rocks and terrain are generated in code; the project contains no imported 3D models.
+- **Baked terrain lighting.** Height, normal and occlusion data for each world is computed ahead of time and shaded live, so close-up regolith stays crisp.
+- **Persistent tread marks.** Roby's tracks are stamped into a scrolling 8192 × 512 render target that the ground shader reads as surface slope, colour and occlusion.
+- **Dynamic resolution** driven by measured GPU time, holding 60 fps with roughly 170,000 to 570,000 triangles, depending on the planet, on integrated Intel graphics.
+
+### Disintegration shader
+![Disintegration](docs/pictures/disintegration.jpg)
+
+Defeated bosses erode from one side to the other. 3D value noise plus a directional gradient drives a per-pixel discard with a charred, glowing rim, while up to 14,000 flakes, sampled by area from the live meshes and coloured from their materials, drift off in a vertex-shader wind field. Every shader is compiled before play starts, so the effect causes no mid-game stall. [`game/ash.js`](game/ash.js)
+
+### Game feel
+![Landing](docs/pictures/landing.jpg)
+
+Landing skids, body lean, tread lock and soft dust are a presentation-only layer. The same recorded inputs give identical positions and velocities with the effect on and off. [`game/skid.js`](game/skid.js)
+
+### An orchestra in code
+The score is original: 18 pieces written as data (themes, chord progressions, orchestration), then performed offline by a custom sampler in the Web Audio API.
+- Measures the true pitch of the recorded string, brass, woodwind and choir samples by autocorrelation and corrects octave and tuning errors.
+- Evens out loudness, finds note onsets and builds crossfaded sustain loops.
+- Seats each section across the stereo field and sends it to a synthesised concert hall.
+- Folds the final reverb tail back into the opening bar, so each piece loops without a gap.
+
+The hero theme returns inverted as the last boss's theme. [`music-studio/`](music-studio/)
+
+### Tested by a robot
+An automated player finishes all four planets, saving all 60 aliens and beating every boss, while logging frame times, stalls and health. The same bot is used to retest the game as it changes. [`test-robot/`](test-robot/)
+
+## Play
+
+Open `index.html` in Chrome on a PC. An internet connection is needed for Three.js and the fonts.
+
+| Key | |
+|---|---|
+| Arrows | Move |
+| J | Jump, up to three times |
+| X | Laser |
+| B | Punch |
+| F | Flip |
+| A | Switch between Roby and the remote control guy |
+| Space | Elf hat |
+| 1, 2 | Water and lava powers |
+| M | Sound on or off |
+
+## Layout
+
+```
+game/           the game: engine.js, one file per planet, opening, ending, sound
+game/music/     finished music, voices and stingers
+music-studio/   the score as data and the orchestra that performs it
+test-robot/     the player that finishes the game by itself
+docs/pictures/  pictures and logo
+```
+
+## Third-party material
+
+See [NOTICE.md](NOTICE.md). This is a family fan project. It is not affiliated with or endorsed by SpaceX.

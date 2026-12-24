@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset=utf-8><script src="lines.js"></script><script type=module>
+const log=(...a)=>fetch('/log',{method:'POST',body:a.join(' ')});addEventListener('error',e=>log('ERR',e.message));addEventListener('unhandledrejection',e=>log('ERR',e.reason?.stack||e.reason));
+const real=window.fetch;window.fetch=(u,o)=>{let s=String(u?.url||u);if(window.BLEND)s=s.replace(/voices\/\w+\.bin/,'voices/mix_'+BLEND+'.bin');const m=s.match(/huggingface\.co\/onnx-community\/Kokoro-82M-v1\.0-ONNX\/resolve\/[^/]+\/(.+)$/);const go=async n=>{try{return await real(m?'/kokoro/'+m[1]:u,o)}catch(e){if(!n)throw new Error(e.message+' '+s);await new Promise(r=>setTimeout(r,700));return go(n-1)}};return go(6)};
+const {KokoroTTS}=await import('/kokoro/kokoro.web.js');log('threads',navigator.hardwareConcurrency,crossOriginIsolated);
+const t0=performance.now(),tts=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'fp32',device:'wasm'});log('ready',((performance.now()-t0)/1000).toFixed(1));
+const PART=+new URLSearchParams(location.search).get('p')||0,OF=+new URLSearchParams(location.search).get('of')||1;
+const ONLY=(new URLSearchParams(location.search).get('who')||'').split(',').filter(Boolean),FROM=+new URLSearchParams(location.search).get('from')||0,todo=LINES.map((l,i)=>i).filter(i=>i>=FROM).filter(i=>!ONLY.length||ONLY.includes(LINES[i][0]));if(!PART&&!FROM){const a=await tts.generate('Three! Two! One! Blast off!',{voice:'bm_george',speed:.8});await fetch('/save/count.f32',{method:'POST',body:a.audio.buffer.slice(a.audio.byteOffset,a.audio.byteOffset+a.audio.byteLength)})}
+for(let n=PART;n<todo.length;n+=OF){const i=todo[n],[who,text]=LINES[i],c=CAST[who];window.BLEND=Object.keys(c.mix).length>1?who:'';
+ const a=await tts.generate(text,{voice:c.mix&&Object.keys(c.mix)[0],speed:c.speed});await fetch('/save/'+i+'.f32',{method:'POST',body:a.audio.buffer.slice(a.audio.byteOffset,a.audio.byteOffset+a.audio.byteLength)});let pk=0;for(const v of a.audio)pk=Math.max(pk,Math.abs(v));log(i,who,(a.audio.length/a.sampling_rate).toFixed(2)+'s peak',pk.toFixed(2),text)}
+await log('all recorded');fetch('/done');</script>

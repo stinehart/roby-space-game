@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stephen's SpaceX: The News</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Titan+One&display=swap">
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:700 24px/1.2 Fredoka,"Trebuchet MS",sans-serif;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+kbd{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .35em;font:inherit;color:#0a1020;background:#fff;border-radius:.38em;box-shadow:0 .16em 0 #9aa3b5}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(28px,5vmin,56px);background:#000;transition:opacity .8s;z-index:9}#load.off{opacity:0;pointer-events:none}
+#on{position:fixed;left:50%;bottom:8vmin;transform:translateX(-50%);font:inherit;font-size:clamp(28px,6vmin,70px);color:#0a1020;background:#ffd21f;border:0;border-radius:.7em;padding:.35em .8em .4em .5em;display:flex;align-items:center;gap:.4em;cursor:pointer;box-shadow:0 .14em 0 #a87e00}#on:focus-visible{outline:5px solid #fff;outline-offset:4px}
+#next{position:fixed;right:3vmin;top:3vmin;display:flex;gap:.4em;align-items:center;font-size:clamp(20px,3.500vmin,40px);text-shadow:0 2px 8px #000}
+#news{position:fixed;left:0;right:0;bottom:0;transition:transform .5s cubic-bezier(.2,.9,.3,1);transform:translateY(110%)}#news.in{transform:none}
+#live{display:inline-flex;align-items:center;gap:.35em;margin-left:4vmin;background:#d3142a;padding:.12em .55em;font-size:clamp(22px,4.500vmin,52px);border-radius:.25em .25em 0 0}#live i{width:.5em;height:.5em;border-radius:50%;background:#fff;animation:blink 1.2s steps(2) infinite}@keyframes blink{50%{opacity:.15}}
+#bar{display:flex;align-items:stretch;background:linear-gradient(#fff,#d9e0ec);color:#0b1636;height:clamp(64px,14vmin,160px);border-top:.8vmin solid #d3142a}
+#bar b{display:grid;place-items:center;padding:0 .7em;background:linear-gradient(#17408f,#0b2256);color:#fff;font:400 clamp(26px,6vmin,70px)/1 "Titan One",Impact,sans-serif}
+#cap{align-self:center;padding-left:.6em;font:400 clamp(30px,8vmin,96px)/1 "Titan One",Impact,sans-serif;white-space:nowrap}
+#big{position:fixed;inset:16% 58% auto 0;text-align:center;font:400 26vmin/1 "Titan One",Impact,sans-serif;color:#ffd21f;text-shadow:0 .05em .2em #000;opacity:0;pointer-events:none}#big.wide{inset:12% 0 auto}#big.on{animation:big .95s both}
+@keyframes big{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.1)}30%,80%{opacity:1;transform:none}100%{opacity:0}}
+#white,#snow{position:fixed;inset:0;pointer-events:none;opacity:0}#white{background:#fff}#snow{width:100%;height:100%;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A news report on TV"></canvas>
+<canvas id="snow" width="192" height="108" aria-hidden="true"></canvas>
+<div id="news"><div id="live"><i></i>LIVE</div><div id="bar"><b>NEWS</b><span id="cap"></span></div></div>
+<div id="big"></div><div id="white"></div>
+<div id="next" hidden><kbd>J</kbd> Next</div>
+<button id="on" hidden><kbd>J</kbd> Watch TV</button>
+<div id="load">Warming up the TV…</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="models.js"></script>
+<script src="sound.js"></script>
+<script src="save.js"></script>
+<script src="opening.js"></script>
+<script src="cast.js"></script>
+</body>
+</html>

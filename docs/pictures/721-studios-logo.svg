@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="logo721" viewBox="0 0 860 590" role="img" aria-label="721 Studios"><defs>
+<linearGradient id="L7a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".46" stop-color="#c3d0e6"/><stop offset=".5" stop-color="#5d6f94"/><stop offset=".62" stop-color="#a9b9d6"/><stop offset="1" stop-color="#f4f8ff"/></linearGradient>
+<linearGradient id="L7b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d9bb8"/><stop offset=".3" stop-color="#fff"/><stop offset=".62" stop-color="#dfe7f5"/><stop offset="1" stop-color="#66769a"/></linearGradient>
+<linearGradient id="L7r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f0f1c"/><stop offset=".4" stop-color="#ff4a4f"/><stop offset="1" stop-color="#a01222"/></linearGradient>
+<linearGradient id="L7o" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb21f" stop-opacity="0"/><stop offset=".35" stop-color="#ffb21f"/><stop offset=".8" stop-color="#fff2b8"/><stop offset="1" stop-color="#ffd21f"/></linearGradient>
+<linearGradient id="L7f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe27a"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ff3a10" stop-opacity="0"/></linearGradient>
+<radialGradient id="L7p" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#f3e6f4"/><stop offset=".7" stop-color="#9fb4d8"/><stop offset="1" stop-color="#3c4a6c"/></radialGradient>
+<radialGradient id="L7g"><stop offset="0" stop-color="#2b62ff" stop-opacity=".5"/><stop offset="1" stop-color="#2b62ff" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="430" cy="235" rx="420" ry="230" fill="url(#L7g)"/>
+<path d="M58 300A385 92 -13 0 1 800 150" transform="translate(0 -14)" fill="none" stroke="url(#L7o)" stroke-width="7" opacity=".55"/>
+<path d="M150 96H362V146L262 372H198L296 152H150Z" fill="url(#L7a)"/>
+<path d="M394 176C394 122 434 90 488 90S582 124 582 174C582 214 560 240 528 268L468 318H584V372H388V322L488 232C510 212 522 198 522 178C522 158 508 145 488 145S453 158 453 180V186H394Z" fill="url(#L7a)"/>
+<path d="M668 372C660 410 668 440 680 474C692 440 700 410 692 372Z" fill="url(#L7f)"/>
+<path d="M646 268C614 292 606 330 610 384L650 352ZM714 268C746 292 754 330 750 384L710 352Z" fill="url(#L7r)"/>
+<path d="M680 52C712 96 724 146 724 206C724 268 718 322 706 366H654C642 322 636 268 636 206C636 146 648 96 680 52Z" fill="url(#L7b)"/>
+<path d="M649 118C661 108 699 108 711 118L714 130C696 121 664 121 646 130Z" fill="url(#L7r)"/>
+<path d="M641 292C664 302 696 302 719 292L717 306C696 315 664 315 643 306Z" fill="url(#L7r)"/>
+<circle cx="680" cy="184" r="25" fill="#1b2338"/><circle cx="680" cy="184" r="17" fill="#2f7dff"/><path d="M668 180A13 13 0 0 1 682 170" stroke="#d6e8ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="680" cy="42" r="17" fill="url(#L7p)"/>
+<path d="M58 286A385 92 -13 0 0 800 136" transform="translate(0 14)" fill="none" stroke="url(#L7o)" stroke-width="10"/>
+<circle cx="800" cy="152" r="15" fill="url(#L7p)"/>
+<text x="430" y="560" text-anchor="middle" textLength="560" font-family="'Titan One',Impact,sans-serif" font-size="78" fill="url(#L7a)">STUDIOS</text></svg>
